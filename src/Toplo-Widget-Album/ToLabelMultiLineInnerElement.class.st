@@ -1,3 +1,6 @@
+"
+I show a label text as several lines. I break lines at explicit line delimiters only, unless I am wrapping (see #wrap:), in which case I also break lines to fit the width of my parent.
+"
 Class {
 	#name : #ToLabelMultiLineInnerElement,
 	#superclass : #BlElement,
@@ -68,6 +71,13 @@ ToLabelMultiLineInnerElement >> isMonoLine [
 	^ false
 ]
 
+{ #category : #testing }
+ToLabelMultiLineInnerElement >> isWrap [
+	"I wrap when I match the width of my parent. Otherwise, my lines are as long as their text."
+
+	^ self isHMatchParent
+]
+
 { #category : #'instance creation' }
 ToLabelMultiLineInnerElement >> newEditor [
 
@@ -82,11 +92,15 @@ ToLabelMultiLineInnerElement >> newEditor [
 
 { #category : #'private - text splitting' }
 ToLabelMultiLineInnerElement >> newLineElement [
+	"New lines are created at each text change: they must keep the wrapping state."
 
-	^ AlbTextEditorSegmentElement new
-		  layout: BlFlowLayout new;
-		  fitContent;
-		  yourself
+	| element |
+	element := AlbTextEditorSegmentElement new
+		           layout: BlFlowLayout new;
+		           fitContent;
+		           yourself.
+	self isWrap ifTrue: [ element hMatchParent ].
+	^ element
 ]
 
 { #category : #'private - text splitting' }
@@ -131,4 +145,17 @@ ToLabelMultiLineInnerElement >> text: aBlText [
 ToLabelMultiLineInnerElement >> textChanged [
 
 	lines do: [ :l | l childrenDo: [ :child | child textChanged ] ]
+]
+
+{ #category : #accessing }
+ToLabelMultiLineInnerElement >> wrap: aBoolean [
+	"Wrapping needs a bounded width for each line, so lines and I match the parent's width."
+
+	aBoolean
+		ifTrue: [ self hMatchParent ]
+		ifFalse: [ self hFitContent ].
+	lines do: [ :each |
+		aBoolean
+			ifTrue: [ each hMatchParent ]
+			ifFalse: [ each hFitContent ] ]
 ]

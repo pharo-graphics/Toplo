@@ -3,6 +3,13 @@ Trait {
 	#category : #'Toplo-Widget-Album-Label'
 }
 
+{ #category : #testing }
+TToLabelInnerElement >> isWrap [
+	"Only multi-line labels can wrap."
+
+	^ false
+]
+
 { #category : #'t - label inner element' }
 TToLabelInnerElement >> text [
 

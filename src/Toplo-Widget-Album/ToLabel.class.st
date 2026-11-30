@@ -1,3 +1,6 @@
+"
+I show a text in a single line or, if I am multi-line, in several lines. See #wrap: for fitting the lines to my width.
+"
 Class {
 	#name : #ToLabel,
 	#superclass : #ToShrinkableContainer,
@@ -240,6 +243,12 @@ ToLabel >> isMultiLine [
 	^ innerElement isMonoLine not
 ]
 
+{ #category : #accessing }
+ToLabel >> isWrap [
+
+	^ innerElement isWrap
+]
+
 { #category : #'api - text emphasis' }
 ToLabel >> italic [
 
@@ -471,4 +480,14 @@ ToLabel >> whenEditorClosedDo: aValuable [
 ToLabel >> whenEditorOpenedDo: aValuable [
 
 	editorWindowManager whenEditorOpenedDo: aValuable
+]
+
+{ #category : #accessing }
+ToLabel >> wrap: aBoolean [
+	"Fit the lines to my width (true) or only break at line delimiters (false).
+	Wrapping makes me multi-line. Not wrapping never changes my line mode.
+	When wrapping, my width must be bounded by my parent: do not leave me with fitContent width (e.g. send #hMatchParent), or I will collapse to zero width."
+
+	aBoolean ifTrue: [ self beMultiLine ].
+	self isMultiLine ifTrue: [ innerElement wrap: aBoolean ]
 ]

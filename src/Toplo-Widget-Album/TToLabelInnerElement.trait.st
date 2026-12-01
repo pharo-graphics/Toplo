@@ -1,3 +1,6 @@
+"
+I define the interface shared by mono-line and multi-line inner elements of ToLabel.
+"
 Trait {
 	#name : #TToLabelInnerElement,
 	#category : #'Toplo-Widget-Album-Label'

@@ -151,6 +151,31 @@ ToLabelTest >> testTextSharedWithInnerElement [
 ]
 
 { #category : #tests }
+ToLabelTest >> testWrapInNarrowSpace [
+
+	| label singleLineHeight |
+	label := ToLabel text: 'A long label that cannot fit on one line in a narrow space'.
+	label hMatchParent.
+	space extent: 150 @ 300.
+	space deferAndSettle: [ space root addChild: label ].
+	singleLineHeight := label height.
+
+	space deferAndSettle: [ label wrap: true ].
+	self assert: label height > singleLineHeight.
+
+	space extent: 700 @ 300.
+	space settle.
+	self assert: label height equals: singleLineHeight.
+
+	space extent: 150 @ 300.
+	space settle.
+	self assert: label height > singleLineHeight.
+
+	space deferAndSettle: [ label wrap: false ].
+	self assert: label height equals: singleLineHeight
+]
+
+{ #category : #tests }
 ToLabelTest >> testWrapKeepsMultiLineWhenDisabled [
 
 	| label |

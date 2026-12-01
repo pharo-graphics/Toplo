@@ -149,3 +149,64 @@ ToLabelTest >> testTextSharedWithInnerElement [
 	self deny: inner identicalTo: label innerElement.
 	self assert: label text identicalTo: label innerElement text
 ]
+
+{ #category : #tests }
+ToLabelTest >> testWrapInNarrowSpace [
+
+	| label singleLineHeight |
+	label := ToLabel text: 'A long label that cannot fit on one line in a narrow space'.
+	label hMatchParent.
+	space extent: 150 @ 300.
+	space deferAndSettle: [ space root addChild: label ].
+	singleLineHeight := label height.
+
+	space deferAndSettle: [ label wrap: true ].
+	self assert: label height > singleLineHeight.
+
+	space extent: 700 @ 300.
+	space settle.
+	self assert: label height equals: singleLineHeight.
+
+	space extent: 150 @ 300.
+	space settle.
+	self assert: label height > singleLineHeight.
+
+	space deferAndSettle: [ label wrap: false ].
+	self assert: label height equals: singleLineHeight
+]
+
+{ #category : #tests }
+ToLabelTest >> testWrapKeepsMultiLineWhenDisabled [
+
+	| label |
+	label := ToLabel text: 'Some text'.
+	label wrap: false.
+	self assert: label isMonoLine.
+	self deny: label isWrap.
+
+	label wrap: true.
+	self assert: label isMultiLine.
+	self assert: label isWrap.
+
+	label wrap: false.
+	self assert: label isMultiLine.
+	self deny: label isWrap.
+	self assert: label innerElement constraints horizontal resizer isFitContent.
+	self assert: label innerElement children first constraints horizontal resizer isFitContent
+]
+
+{ #category : #tests }
+ToLabelTest >> testWrapPreservedOnTextChange [
+
+	| label |
+	label := ToLabel text: 'First long text that should wrap'.
+	label wrap: true.
+	self assert: label isWrap.
+	self assert: label innerElement constraints horizontal resizer isMatchParent.
+	self assert: label innerElement children first constraints horizontal resizer isMatchParent.
+
+	label text: 'Second long text after splitText'.
+	self assert: label isWrap.
+	self assert: label innerElement constraints horizontal resizer isMatchParent.
+	self assert: label innerElement children first constraints horizontal resizer isMatchParent
+]

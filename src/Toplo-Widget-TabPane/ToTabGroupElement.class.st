@@ -429,7 +429,7 @@ ToTabGroupElement >> onInvisibleNodeContainers: theInvisibleContainers visibleNo
 				n isVisible ifFalse: [ n visibility: BlVisibility visible ] ] ].
 
 	(self canShowInvisibleNodesMenu and: [
-		 invisibleNodeContainers notEmpty ])
+		 invisibleNodeContainers isNotEmpty ])
 		ifTrue: [ self showInvisibleNodesMenu: true ]
 		ifFalse: [ self showInvisibleNodesMenu: false ].
 	hidePartlyVisibleNodes ifTrue: [

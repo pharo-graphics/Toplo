@@ -8,7 +8,7 @@ Class {
 ToSkinStateQueueForTest >> applyEnqueuedStatesFor: anElement [
 
 	| atLeastOne |
-	atLeastOne := nextStates notEmpty.
+	atLeastOne := nextStates isNotEmpty.
 	super applyEnqueuedStatesFor: anElement.
 	atLeastOne ifTrue: [
 		anElement skinStateQueueApplied ]

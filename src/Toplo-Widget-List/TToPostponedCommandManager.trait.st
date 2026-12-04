@@ -41,7 +41,7 @@ TToPostponedCommandManager >> finalStepCommands [
 { #category : #'t - postponed command manager' }
 TToPostponedCommandManager >> hasFinalStepCommand [
 
-	^ self finalStepCommands notEmpty
+	^ self finalStepCommands isNotEmpty
 ]
 
 { #category : #'t - postponed command manager' }

@@ -91,7 +91,7 @@ ToExTreeDataWrapper >> expand [
 { #category : #testing }
 ToExTreeDataWrapper >> hasChildren [
 
-	^ self children notEmpty
+	^ self children isNotEmpty
 ]
 
 { #category : #'private - testing' }

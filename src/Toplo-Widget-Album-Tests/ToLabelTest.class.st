@@ -107,7 +107,7 @@ ToLabelTest >> testTextChangePreserveAttributes2 [
 	space deferAndSettle: [ space root addChild: label ].
 	attributes := label text attributesAt: 1.
 	" skin default attributes  "
-	self assert: attributes notEmpty.
+	self assert: attributes isNotEmpty.
 
 	space deferAndSettle: [ label defaultFontSize: hugeFontSize ].
 	fontSizeAttr :=

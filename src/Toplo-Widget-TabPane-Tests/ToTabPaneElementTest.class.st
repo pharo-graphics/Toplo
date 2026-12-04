@@ -403,7 +403,7 @@ ToTabPaneElementTest >> testRemoveAllItems [
 	firstButton eventSimulator click.
 	self assert: firstButton isSelected.
 	self deny: secondButton isSelected.
-	self assert: tabPane body children notEmpty.
+	self assert: tabPane body children isNotEmpty.
 
 	space deferAndSettle: [ tabPane removeAllItems ].
 	self assert: tabPane items size equals: 0.

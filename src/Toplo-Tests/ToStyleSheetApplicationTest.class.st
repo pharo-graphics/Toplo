@@ -84,7 +84,7 @@ ToStyleSheetApplicationTest >> testButtonLabelSkin0 [
 		button label defaultSkin: labelSkin.
 		button label skinManager installNewSkinIn: button label ].
 	attributes := button label text attributesAt: 1.
-	self assert: attributes notEmpty.
+	self assert: attributes isNotEmpty.
 
 	foregroundAttr := attributes
 		detect: [ :eachAttribute |
@@ -205,7 +205,7 @@ ToStyleSheetApplicationTest >> testButtonSkin0 [
 		label defaultSkin: labelSkin.
 		label skinManager installNewSkinIn: label ].
 	attributes := button label text attributesAt: 1.
-	self assert: attributes notEmpty.
+	self assert: attributes isNotEmpty.
 
 	foregroundAttr := attributes
 		detect: [ :eachAttribute |

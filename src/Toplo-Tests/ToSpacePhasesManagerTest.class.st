@@ -24,6 +24,29 @@ ToSpacePhasesManagerTest >> testApplyAllConfigurationsIn [
 ]
 
 { #category : #tests }
+ToSpacePhasesManagerTest >> testApplyAllEnqueuedStatesInPreservesCascadingRequest [
+
+	| e1 e2 |
+	e1 := ToElement new.
+	e2 := ToElement new.
+	space root addChild: e1; addChild: e2.
+	space applyAllSkinPhases.
+	self deny: space phasesManager needSkinStateApplicationPass.
+
+	e2 addEventHandlerOn: ToHoveredSkinEvent do: [ e1 disable ].
+	e2 skinManager enqueueTransientState: ToHoveredSkinEvent new for: e2.
+	self assert: space phasesManager needSkinStateApplicationPass.
+
+	space phasesManager applyAllEnqueuedStatesIn: space.
+	self assert: space phasesManager needSkinStateApplicationPass.
+	self assert: e1 hasEnqueuedStates.
+
+	space phasesManager applyAllEnqueuedStatesIn: space.
+	self deny: space phasesManager needSkinStateApplicationPass.
+	self deny: e1 hasEnqueuedStates
+]
+
+{ #category : #tests }
 ToSpacePhasesManagerTest >> testApplyAllSkinInstallersIn [
 
 	space phasesManager needSkinInstallPass: true.

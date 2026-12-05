@@ -27,8 +27,10 @@ ToSpacePhasesManager >> applyAllConfigurationsIn: aSpace [
 ToSpacePhasesManager >> applyAllEnqueuedStatesIn: aSpace [
 
 	needSkinStateApplicationPass ifFalse: [ ^ self ].
-	aSpace root applyEnqueuedStatesDeeply.
-	needSkinStateApplicationPass := false
+	"Reset before applying enqueued states because a skin event handler may enqueue
+	another state on an already-visited element and request a follow-up pass."
+	needSkinStateApplicationPass := false.
+	aSpace root applyEnqueuedStatesDeeply
 ]
 
 { #category : #'skins installation' }

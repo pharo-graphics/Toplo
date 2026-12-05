@@ -12,9 +12,14 @@ Class {
 { #category : #'state application' }
 ToSkinStateQueue >> applyEnqueuedStatesFor: anElement [
 
-	nextStates do: [ :nextInQueue | 
-		nextInQueue applyOn: anElement fromQueue: self ].
-	self resetStates 
+	| statesToApply |
+	nextStates ifEmpty: [ ^ self ].
+	"Snapshot and clear beforehand so states enqueued during dispatch are
+	preserved for the next pass instead of wiped afterward."
+	statesToApply := nextStates copy.
+	self resetStates.
+	statesToApply do: [ :nextInQueue |
+		nextInQueue applyOn: anElement fromQueue: self ]
 ]
 
 { #category : #'instinsic state accessing' }

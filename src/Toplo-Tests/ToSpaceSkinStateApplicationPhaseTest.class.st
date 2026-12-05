@@ -5,6 +5,44 @@ Class {
 }
 
 { #category : #tests }
+ToSpaceSkinStateApplicationPhaseTest >> testSettleAfterDetachedElementEnqueuesStateAndReattaches [
+
+	| e disabledCount |
+	e := ToElement new.
+	space deferAndSettle: [ space root addChild: e ].
+
+	disabledCount := 0.
+	e addEventHandlerOn: ToDisabledSkinEvent do: [
+		disabledCount := disabledCount + 1 ].
+	space defer: [
+		space root detachChild: e.
+		e disable.
+		space root attachChild: e at: 1 ].
+	self assert: (space settleForMilliseconds: 2000).
+	self assert: disabledCount equals: 1.
+	self deny: e hasEnqueuedStates.
+	self deny: space phasesManager needSkinStateApplicationPass
+]
+
+{ #category : #tests }
+ToSpaceSkinStateApplicationPhaseTest >> testSettleAfterDetachedElementRequestsNewSkinAndReattaches [
+
+	| e newSkin |
+	e := ToElement new.
+	space deferAndSettle: [ space root addChild: e ].
+
+	newSkin := ToRawSkin new.
+	space defer: [
+		space root detachChild: e.
+		e defaultSkin: newSkin.
+		space root attachChild: e at: 1 ].
+	self assert: (space settleForMilliseconds: 2000).
+	self assert: e skinManager installedSkin identicalTo: newSkin.
+	self deny: e hasNewSkinRequested.
+	self deny: space phasesManager needSkinInstallPass
+]
+
+{ #category : #tests }
 ToSpaceSkinStateApplicationPhaseTest >> testSettleWhenSkinEventEnqueuesStateOnEarlierSibling [
 
 	| e1 e2 disabledCount |

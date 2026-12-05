@@ -140,6 +140,17 @@ ToSkinManager >> requestNewSkinIn: anElement [
 	self installNewSkinIn: anElement
 ]
 
+{ #category : #'skin - install / uninstall request' }
+ToSkinManager >> requestPendingPassesIn: aSpace [
+	"Notify aSpace of skin install or state application requests recorded while
+	the element had no attached space (e.g. while temporarily detached)."
+
+	newSkinRequested ifTrue: [
+		aSpace needSkinInstallPass: true ].
+	skinStateQueue nextStates ifNotEmpty: [
+		aSpace requestSkinStateApplicationPass ]
+]
+
 { #category : #'accessing - skin state queue' }
 ToSkinManager >> resetIntrinsicState [
 

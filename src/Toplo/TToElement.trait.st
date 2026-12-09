@@ -4,6 +4,18 @@ Trait {
 }
 
 { #category : #'t - toElement' }
+TToElement >> attachSpace [
+	"Resume skin passes requested while temporarily detached (e.g. BlInfiniteElement),
+	where Bloc sends #attachSpace without dispatching BlElementAddedToSceneGraphEvent."
+
+	| wasDetached |
+	wasDetached := self isDetachedFromSceneGraph.
+	super attachSpace.
+	wasDetached ifTrue: [
+		self skinManagerDo: [ :sm | sm requestPendingPassesIn: self space ] ]
+]
+
+{ #category : #'t - toElement' }
 TToElement >> initializeForToplo [
 
 	self ensureCanManageToploSkin

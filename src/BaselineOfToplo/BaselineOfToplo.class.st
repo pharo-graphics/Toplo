@@ -32,7 +32,7 @@ BaselineOfToplo >> dependencies: spec [
 
 	spec
 		baseline: 'Album'
-		with: [ spec repository: 'github://pharo-graphics/Album:v0.12.1' ]
+		with: [ spec repository: 'github://pharo-graphics/Album:v0.13.0' ]
 ]
 
 { #category : #baselines }

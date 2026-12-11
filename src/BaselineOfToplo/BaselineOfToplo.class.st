@@ -28,7 +28,7 @@ BaselineOfToplo >> dependencies: spec [
 
 	spec
 		baseline: 'Bloc'
-		with: [ spec repository: 'github://pharo-graphics/Bloc:v3.1.1' ].
+		with: [ spec repository: 'github://pharo-graphics/Bloc:v3.2.0' ].
 
 	spec
 		baseline: 'Album'

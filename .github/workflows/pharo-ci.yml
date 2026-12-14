@@ -70,6 +70,11 @@ jobs:
           # Remove once Iceberg's IceGitLocalRepositoryType>>mcRepository is fixed.
           git symbolic-ref --quiet HEAD > /dev/null || git switch --create ci
 
+      # The Windows runners no longer have unzip, needed to download Pharo: https://github.com/actions/runner-images/issues/15504
+      - name: Install unzip
+        if: runner.os == 'Windows'
+        run: choco install unzip --yes --no-progress
+
       - name: Download Pharo
         run: |
           mkdir pharo

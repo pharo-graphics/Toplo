@@ -123,11 +123,13 @@ ToPane class >> vertical [
 
 { #category : #dividers }
 ToPane >> addDividerBetween: aFirstElement and: aSecondElement [
+	"The orientation is set first, because the layout can measure the divider as soon as it is added."
 
 	| divider |
 	divider := ToPaneDivider between: aFirstElement and: aSecondElement.
+	divider horizontal: self isVertical.
 	self addChild: divider.
-	^ divider 
+	^ divider
 ]
 
 { #category : #dividers }

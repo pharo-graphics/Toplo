@@ -23,21 +23,18 @@ ToInfiniteDataSourceObserver >> infiniteDataSourceItemRangeChanged: anEvent [
 { #category : #'event handling' }
 ToInfiniteDataSourceObserver >> infiniteDataSourceItemRangeInserted: anEvent [
 
-	super infiniteDataSourceItemRangeInserted: anEvent
+	super infiniteDataSourceItemRangeInserted: anEvent.
+	self shiftSelection: anEvent itemCount from: anEvent position
 ]
 
 { #category : #'event handling' }
 ToInfiniteDataSourceObserver >> infiniteDataSourceItemRangeRemoved: anEvent [
 
-	| listElement |
-
 	super infiniteDataSourceItemRangeRemoved: anEvent.
 
 	" update the secondary selection because it can be on the removed nodes "
-	listElement := infiniteElement listElement.
-	listElement secondarySelecter
-		deselectIndex: anEvent position
-		to: anEvent position + anEvent itemCount - 1
+	infiniteElement listElement secondarySelecter deselectIndex: anEvent position to: anEvent position + anEvent itemCount - 1.
+	self shiftSelection: anEvent itemCount negated from: anEvent position
 ]
 
 { #category : #'event handling' }
@@ -62,4 +59,11 @@ ToInfiniteDataSourceObserver >> listDataSourceItemsSievedEvent: anEvent [
 		with: anEvent sieve.
 
 	self triggerUpdateProcessor
+]
+
+{ #category : #private }
+ToInfiniteDataSourceObserver >> shiftSelection: anInteger from: aPosition [
+	"The shift is queued as soon as the items change, and not during the next layout. So it applies before a selection made after the change."
+
+	infiniteElement listElement selecter shiftSelection: anInteger from: aPosition
 ]

@@ -70,6 +70,28 @@ ToPaneDividerTest >> settle [
 ]
 
 { #category : #tests }
+ToPaneDividerTest >> testAddADividerKeepsTheWeightsDuringAPulse [
+	"The process of the test runs below the one of the host, so the space is laid out as soon as the divider is added."
+
+	| pane process priority |
+	pane := ToPane horizontal withNullSkin.
+	pane extent: 400 @ 300.
+	pane addChildren: (#( 1 3 ) collect: [ :weight |
+		 ToElement new
+			 matchParent;
+			 constraintsDo: [ :constraints | constraints linear weight: weight ];
+			 yourself ]).
+	space root addChild: pane.
+	self settle.
+	process := Processor activeProcess.
+	priority := process priority.
+	process priority: space host pulseLoop processPriority - 1.
+	[ pane addDividers ] ensure: [ process priority: priority ].
+	self settle.
+	self assert: pane firstChild width * 3 equals: pane children second width
+]
+
+{ #category : #tests }
 ToPaneDividerTest >> testDragDispatchesOneDividerDragEvent [
 
 	| divider count |

@@ -15,14 +15,11 @@ Class {
 ToPastelThemeTest >> assertReadable: aForegroundToken on: aBackgroundToken [
 	"4.5 is the minimal contrast that WCAG 2 (AA) asks for a text of normal size."
 
-	ToPastelTheme subclasses do: [ :theme |
-		| background luminances contrast |
+	self pastelAndBlackThemes do: [ :theme |
+		| background contrast |
 		background := self valueOf: aBackgroundToken in: theme.
 		self deny: background isTranslucent.
-		luminances := {
-			              (self luminanceOf: (self valueOf: aForegroundToken in: theme)).
-			              (self luminanceOf: background) }.
-		contrast := luminances max + 0.05 / (luminances min + 0.05).
+		contrast := self contrastOf: (self valueOf: aForegroundToken in: theme) with: background.
 		self assert: contrast >= 4.5 description: [
 			'{1}: contrast of {2} on {3} is {4}' format: {
 				theme name.
@@ -61,6 +58,12 @@ ToPastelThemeTest >> luminanceOf: aColor [
 	^ 0.2126 * (linear value: aColor red) + (0.7152 * (linear value: aColor green)) + (0.0722 * (linear value: aColor blue))
 ]
 
+{ #category : #helpers }
+ToPastelThemeTest >> pastelAndBlackThemes [
+
+	^ ToPastelTheme subclasses asArray , { ToBlackNaranTheme. ToBlackBlueishTheme }
+]
+
 { #category : #running }
 ToPastelThemeTest >> setUp [
 
@@ -93,6 +96,23 @@ ToPastelThemeTest >> testAccordionIsVisiblyTinted [
 	primary := ToBluishTheme colorNamed: #primary.
 	self assert: fill saturation > (primary saturation / 2).
 	self assert: fill saturation < primary saturation
+]
+
+{ #category : #tests }
+ToPastelThemeTest >> testBlackBlueishTakesItsColorsFromNaran [
+
+	self assert: ToBlackBlueishTheme accentColor equals: ToNaranTheme accentColor.
+	self assert: ToBlackBlueishTheme inkColor equals: ToNaranTheme primaryColor.
+	self assert: (ToBlackBlueishTheme primaryColor hue - ToNaranTheme primaryColor hue) abs < 5.
+	self assert: (ToBlackBlueishTheme secondaryColor hue - ToNaranTheme primaryColor hue) abs < 5
+]
+
+{ #category : #tests }
+ToPastelThemeTest >> testBlackNaranIsOrange [
+
+	self assert: ToBlackNaranTheme accentColor equals: ToNaranTheme primaryColor.
+	#( primary softAccent hover tooltip ink ) do: [ :each |
+		self assert: ((ToBlackNaranTheme colorNamed: each) hue between: 25 and: 45) ]
 ]
 
 { #category : #tests }

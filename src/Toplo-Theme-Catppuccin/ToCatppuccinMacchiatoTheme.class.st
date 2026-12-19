@@ -1,5 +1,5 @@
 "
-I am the dark flavor of Catppuccin between `ToCatppuccinFrappeTheme` and `ToCatppuccinMochaTheme`. See `ToCatppuccinTheme`.
+I am the dark flavor of Catppuccin between `ToBlackIrisFrappeTheme` and `ToBlackIrisTheme`. See `ToCatppuccinTheme`.
 
 ## Examples
 

@@ -234,13 +234,25 @@ BaselineOfToplo >> registerPackages: spec [
 
 	spec package: #'Toplo-Theme-Catppuccin' with: [
 			spec requires:
-				#( #Toplo #'Toplo-Theme' #'Toplo-Widget-Album'
+				#( #Toplo #'Toplo-Theme' #'Toplo-Widget-Accordion'
+				   #'Toplo-Widget-Album' #'Toplo-Widget-Button'
 				   #'Toplo-Widget-Circular' #'Toplo-Widget-InnerWindow'
-				   #'Toplo-Widget-Menu' ) ].
+				   #'Toplo-Widget-List' #'Toplo-Widget-Menu'
+				   #'Toplo-Widget-Select' #'Toplo-Widget-Table'
+				   #'Toplo-Widget-Tree' ) ].
 
 	spec
 		package: #'Toplo-Theme-Catppuccin-Tests'
-		with: [ spec requires: #( #'Toplo-Theme-Catppuccin' #'Toplo-Widget-List' ) ].
+		with: [ spec requires: #( #'Toplo-Theme-Catppuccin' #'Toplo-Examples' ) ].
+
+	spec package: #'Toplo-Theme-Pastels' with: [
+			spec requires:
+				#( #'Toplo-Theme-Catppuccin' #'Toplo-Widget-Album'
+				   #'Toplo-Widget-List' ) ].
+
+	spec
+		package: #'Toplo-Theme-Pastels-Tests'
+		with: [ spec requires: #( #'Toplo-Theme-Pastels' #'Toplo-Examples' ) ].
 
 	spec
 		package: #'Toplo-Theme-Examples'

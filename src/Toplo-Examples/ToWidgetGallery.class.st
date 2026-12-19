@@ -222,6 +222,9 @@ ToWidgetGallery >> newToolbar [
 	toolbar padding: (BlInsets all: 8).
 	toolbar layout cellSpacing: 12.
 	toolbar layout alignCenterLeft.
+	toolbar
+		addEventHandlerOn: ToInstallSkinEvent
+		do: [ :event | toolbar background: (toolbar valueOfTokenNamed: #'color-bg-container') ].
 	disabledCheckbox := ToCheckbox new labelText: 'Disabled'.
 	disabledCheckbox checkAction: [ :event | self widgetsDisabled: event target isChecked ].
 	toolbar addChild: self newThemeSelect.

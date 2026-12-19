@@ -58,6 +58,15 @@ ToCatppuccinThemeTest >> setUp [
 ]
 
 { #category : #helpers }
+ToCatppuccinThemeTest >> show: anElement in: aThemeClass [
+
+	space deferAndSettle: [
+		space toTheme: aThemeClass new.
+		space root addChild: anElement ].
+	^ anElement
+]
+
+{ #category : #helpers }
 ToCatppuccinThemeTest >> showCircularMenuSectorIn: aThemeClass [
 
 	| menu |
@@ -108,10 +117,148 @@ ToCatppuccinThemeTest >> tearDown [
 ]
 
 { #category : #tests }
+ToCatppuccinThemeTest >> testAccordionAndTableLoseTheirFillInTheNextTheme [
+
+	{
+		ToAccordionElement.
+		ToTableElement } do: [ :widget |
+			| element |
+			element := self show: widget new in: ToBlackIrisTheme.
+			self deny: element background isTransparent.
+			space deferAndSettle: [ space toTheme: ToRawTheme new ].
+			self assert: element background isTransparent ]
+]
+
+{ #category : #tests }
+ToCatppuccinThemeTest >> testAccordionBorderIsVisible [
+	"3 is the minimal contrast that WCAG 2 (AA) asks for the outline of a widget."
+
+	ToCatppuccinTheme subclasses do: [ :theme |
+		| accordion luminances |
+		accordion := ToAccordionElement new.
+		space deferAndSettle: [
+			space toTheme: theme new.
+			space root addChild: accordion ].
+		luminances := {
+			              (self luminanceOf: accordion border paint color).
+			              (self luminanceOf: (theme colorNamed: #base)) }.
+		self assert: luminances max + 0.05 / (luminances min + 0.05) >= 3 description: [ theme name ] ]
+]
+
+{ #category : #tests }
+ToCatppuccinThemeTest >> testBlackIrisCircularMenuHasAVisibleOutline [
+
+	| tokens outline |
+	tokens := ToBlackIrisTheme new tokenProperties reverse.
+	outline := (tokens detect: [ :each | each name = #'color-border-circular-menu' ]) value.
+	#( #'background-color' #'color-bg-circular-menu' ) do: [ :name |
+		| fill |
+		fill := (tokens detect: [ :each | each name = name ]) value.
+		self assert: (self luminanceOf: outline) + 0.05 / ((self luminanceOf: fill) + 0.05) >= 1.5 ]
+]
+
+{ #category : #tests }
+ToCatppuccinThemeTest >> testBlackIrisHasASecondaryAndAnAccentColor [
+
+	| tokens valueOf |
+	tokens := ToBlackIrisTheme new tokenProperties reverse.
+	valueOf := [ :name | (tokens detect: [ :each | each name = name ]) value ].
+	#( #'color-list-primary-selection-focused' #'color-bg-button-checked' #'color-bg-circular-menu-hover' ) do: [ :each |
+		self assert: (valueOf value: each) equals: (ToBlackIrisTheme colorNamed: #mauve) ].
+	#( #'color-bg-button' #'color-bg-window-title' #'segmented-background' ) do: [ :each |
+		self assert: (valueOf value: each) equals: ToBlackIrisTheme secondaryColor ].
+	self assert: (valueOf value: #'color-scrollbar-thumb-hover') equals: (ToBlackIrisTheme colorNamed: #peach)
+]
+
+{ #category : #tests }
+ToCatppuccinThemeTest >> testBlackIrisHeadersAndSelectionsAreShadesOfTheSameColor [
+
+	| tokens valueOf main |
+	tokens := ToBlackIrisTheme new tokenProperties reverse.
+	valueOf := [ :name | (tokens detect: [ :each | each name = name ]) value ].
+	main := valueOf value: #'color-list-primary-selection-focused'.
+	#( #'color-bg-header' #'color-list-primary-selection-unfocused' #'color-primary-selection-unfocused'
+	   #'border-color-primary-selection' #'focus-border-paint' ) do: [ :each |
+		| shade |
+		shade := valueOf value: each.
+		self deny: shade isTranslucent.
+		self deny: shade equals: main.
+		self assert: (shade hue - main hue) abs < 10 ]
+]
+
+{ #category : #tests }
+ToCatppuccinThemeTest >> testBlackIrisHeadingsShareTheMainColor [
+
+	#( H1 H2 H3 H4 H5 ) do: [ :each |
+		self
+			assert: (self foregroundOf: (self showLabelStamped: { each } in: ToBlackIrisTheme))
+			equals: (ToBlackIrisTheme colorNamed: #mauve) ]
+]
+
+{ #category : #tests }
+ToCatppuccinThemeTest >> testBlackIrisLinksUseTheSecondaryAndAccentColors [
+
+	| tokens |
+	tokens := ToBlackIrisTheme new tokenProperties reverse.
+	{
+		(#'color-link' -> #blue).
+		(#'color-link-hover' -> #peach).
+		(#'color-link-active' -> #peach) } do: [ :each |
+		self assert: (tokens detect: [ :token | token name = each key ]) value equals: (ToBlackIrisTheme colorNamed: each value) ]
+]
+
+{ #category : #tests }
+ToCatppuccinThemeTest >> testBlackIrisTagIsReadable [
+
+	self assertReadable: #'border-color-primary-selection' on: #( #'color-primary-selection-unfocused' ) in: ToBlackIrisTheme
+]
+
+{ #category : #tests }
+ToCatppuccinThemeTest >> testBlackIrisTextIsReadableOnTheSecondaryColor [
+
+	#( #'color-bg-header' #'color-bg-button' #'color-bg-window-title' #'segmented-background' ) do: [ :each |
+		self assertReadable: #'color-text' on: { each } in: ToBlackIrisTheme ]
+]
+
+{ #category : #tests }
+ToCatppuccinThemeTest >> testCheckedToggleButtonIsReadable [
+	"In a segmented list, and alone."
+
+	| testSpace |
+	testSpace := BlSpace new.
+	testSpace host: BlHeadlessHost default.
+	[
+		testSpace show.
+		{
+			ToCatppuccinLatteTheme.
+			ToCatppuccinMacchiatoTheme } do: [ :theme |
+				| segmented alone buttons |
+				segmented := ToWidgetSpecimenCatalog new segmentedLabels.
+				alone := ToToggleButton new
+					         labelText: 'Alone';
+					         yourself.
+				testSpace deferAndSettle: [
+					testSpace root removeChildren.
+					testSpace toTheme: theme new.
+					testSpace root addChildren: {
+						segmented.
+						alone } ].
+				testSpace deferAndSettle: [ alone checked: true ].
+				buttons := OrderedCollection with: alone.
+				segmented allChildrenBreadthFirstDo: [ :each |
+					((each isKindOf: ToToggleButton) and: [ each isChecked ]) ifTrue: [ buttons add: each ] ].
+				self assert: buttons size equals: 2.
+				buttons do: [ :each |
+					| foreground |
+					foreground := (each label text attributesAt: 1) detect: [ :any | any isKindOf: BlTextForegroundAttribute ].
+					self assert: foreground paint equals: (each valueOfTokenNamed: #'color-text-button-checked') ] ] ] ensure: [ testSpace close ]
+]
+
+{ #category : #tests }
 ToCatppuccinThemeTest >> testCircularMenuGetsTheColorsOfTheNextTheme [
 
 	| sector |
-	sector := self showCircularMenuSectorIn: ToCatppuccinMochaTheme.
+	sector := self showCircularMenuSectorIn: ToBlackIrisTheme.
 	space deferAndSettle: [ space toTheme: ToRawTheme new ].
 	self assert: sector background paint color equals: (space root valueOfTokenNamed: #'color-bg-container').
 	self assert: (sector valueOfTokenNamed: #'color-primary') equals: (space root valueOfTokenNamed: #'color-primary')
@@ -186,8 +333,20 @@ ToCatppuccinThemeTest >> testFlavorsHaveTheSameColorNames [
 
 	| names |
 	names := [ :flavor | (1 to: flavor palette size by: 2) collect: [ :i | flavor palette at: i ] ].
-	self assert: (names value: ToCatppuccinMochaTheme) asSet size equals: 26.
-	ToCatppuccinTheme subclasses do: [ :each | self assert: (names value: each) equals: (names value: ToCatppuccinMochaTheme) ]
+	self assert: (names value: ToBlackIrisTheme) asSet size equals: 26.
+	ToCatppuccinTheme subclasses do: [ :each | self assert: (names value: each) equals: (names value: ToBlackIrisTheme) ]
+]
+
+{ #category : #tests }
+ToCatppuccinThemeTest >> testGhostAccordionHasNoFill [
+
+	| accordion |
+	accordion := self
+		             show: (ToAccordionElement new
+			              addStamp: #ghost;
+			              yourself)
+		             in: ToBlackIrisTheme.
+	self assert: accordion background isTransparent
 ]
 
 { #category : #tests }
@@ -236,7 +395,7 @@ ToCatppuccinThemeTest >> testInnerWindowGetsItsTitleBarBackInTheNextTheme [
 	paint := window topBarElement background paint.
 	padding := window topBarElement padding.
 	effect := window effect class.
-	space deferAndSettle: [ space toTheme: ToCatppuccinMochaTheme new ].
+	space deferAndSettle: [ space toTheme: ToBlackIrisTheme new ].
 	self deny: window topBarElement background paint equals: paint.
 	self deny: window effect class equals: effect.
 	space deferAndSettle: [ space toTheme: ToRawTheme new ].
@@ -255,8 +414,21 @@ ToCatppuccinThemeTest >> testInnerWindowStandsOutFromThePage [
 			space toTheme: flavor new.
 			space root addChild: window ].
 		self assert: window background paint color equals: (flavor colorNamed: #mantle).
-		self assert: window topBarElement background paint color equals: (flavor colorNamed: #surface1).
+		self assert: window topBarElement background paint color equals: (flavor == ToBlackIrisTheme
+			 ifTrue: [ flavor secondaryColor ]
+			 ifFalse: [ flavor colorNamed: #surface1 ]).
 		self assert: window border paint color equals: (flavor colorNamed: #overlay1) ]
+]
+
+{ #category : #tests }
+ToCatppuccinThemeTest >> testListsWithTheirOwnRawSkinKeepIt [
+	"Not initialized, because a popup list cannot be created without its select."
+
+	{
+		ToMultiSelectHeaderListElement.
+		ToSelectPopupListElement.
+		ToTreeTableListElement } do: [ :each |
+		self assert: each basicNew newCatppuccinSkin class equals: each basicNew newRawSkin class ]
 ]
 
 { #category : #tests }
@@ -278,7 +450,7 @@ ToCatppuccinThemeTest >> testOnlyTheFlavorsCanBeDefaultThemes [
 ToCatppuccinThemeTest >> testScrollbarGetsTheColorsOfTheNextTheme [
 
 	| scrollbar |
-	scrollbar := self showScrollbarIn: ToCatppuccinMochaTheme.
+	scrollbar := self showScrollbarIn: ToBlackIrisTheme.
 	space deferAndSettle: [ space toTheme: ToRawTheme new ].
 	self assert: scrollbar background paint color equals: (space root valueOfTokenNamed: #'scrollbar-background').
 	self
@@ -290,19 +462,19 @@ ToCatppuccinThemeTest >> testScrollbarGetsTheColorsOfTheNextTheme [
 ToCatppuccinThemeTest >> testScrollbarTakesTheColorsOfTheFlavor [
 
 	| scrollbar |
-	scrollbar := self showScrollbarIn: ToCatppuccinMochaTheme.
-	self assert: scrollbar background paint color equals: (ToCatppuccinMochaTheme colorNamed: #mantle).
-	self assert: (self thumbOf: scrollbar) background paint color equals: (ToCatppuccinMochaTheme colorNamed: #surface2)
+	scrollbar := self showScrollbarIn: ToBlackIrisTheme.
+	self assert: scrollbar background paint color equals: (ToBlackIrisTheme colorNamed: #mantle).
+	self assert: (self thumbOf: scrollbar) background paint color equals: (ToBlackIrisTheme colorNamed: #surface2)
 ]
 
 { #category : #tests }
 ToCatppuccinThemeTest >> testScrollbarThumbTakesTheAccentColorUnderTheMouse [
 
 	| thumb |
-	thumb := self thumbOf: (self showScrollbarIn: ToCatppuccinMochaTheme).
+	thumb := self thumbOf: (self showScrollbarIn: ToCatppuccinMacchiatoTheme).
 	thumb eventSimulator mouseMoveInside.
 	space settle.
-	self assert: thumb background paint color equals: ToCatppuccinMochaTheme accentColor
+	self assert: thumb background paint color equals: ToCatppuccinMacchiatoTheme accentColor
 ]
 
 { #category : #tests }
@@ -337,11 +509,43 @@ ToCatppuccinThemeTest >> testSelectedItemIsReadableWhenTheListIsNotFocused [
 ]
 
 { #category : #tests }
+ToCatppuccinThemeTest >> testTextFieldsWithTheirOwnRawSkinKeepIt [
+	"Not initialized, because a filter field cannot be created without its select."
+
+	{
+		ToSelectableLabel.
+		ToSelectFilterTextField } do: [ :each |
+		self assert: each basicNew newCatppuccinSkin class equals: each basicNew newRawSkin class ]
+]
+
+{ #category : #tests }
+ToCatppuccinThemeTest >> testTextIsReadableOnThePage [
+
+	ToCatppuccinTheme subclasses do: [ :theme | self assertReadable: #'color-text' on: #( #'background-color' ) in: theme ]
+]
+
+{ #category : #tests }
 ToCatppuccinThemeTest >> testThemeReplacesTheInheritedColors [
 
-	space deferAndSettle: [ space toTheme: ToCatppuccinMochaTheme new ].
-	self assert: (space root valueOfTokenNamed: #'background-color') equals: (Color fromHexString: '1e1e2e').
+	space deferAndSettle: [ space toTheme: ToBlackIrisTheme new ].
+	self assert: (space root valueOfTokenNamed: #'background-color') equals: (Color fromHexString: '11111b').
+	self assert: (space root valueOfTokenNamed: #'color-bg-container') equals: (Color fromHexString: '1e1e2e').
 	self assert: (space root valueOfTokenNamed: #'color-primary') equals: (Color fromHexString: 'cba6f7')
+]
+
+{ #category : #tests }
+ToCatppuccinThemeTest >> testWidgetsStandOutFromThePage [
+
+	ToCatppuccinTheme subclasses do: [ :theme |
+		{
+			ToAccordionElement.
+			ToTableElement.
+			ToTreeElement.
+			ToListElement } do: [ :widget |
+				| fill |
+				fill := (self show: widget new in: theme) background paint color.
+				self assert: fill equals: (theme colorNamed: #base).
+				self deny: fill equals: space root background paint color ] ]
 ]
 
 { #category : #helpers }

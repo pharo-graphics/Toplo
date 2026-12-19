@@ -4,23 +4,23 @@ I am the lightest of the three dark flavors of Catppuccin. See `ToCatppuccinThem
 ## Examples
 
 ```
-ToCatppuccinFrappeTheme exampleHeadings
+ToBlackIrisFrappeTheme exampleHeadings
 ```
 "
 Class {
-	#name : #ToCatppuccinFrappeTheme,
+	#name : #ToBlackIrisFrappeTheme,
 	#superclass : #ToCatppuccinTheme,
 	#category : #'Toplo-Theme-Catppuccin'
 }
 
 { #category : #accessing }
-ToCatppuccinFrappeTheme class >> label [
+ToBlackIrisFrappeTheme class >> label [
 
-	^ 'Catppuccin Frappé'
+	^ 'Black Iris Frappé'
 ]
 
 { #category : #palette }
-ToCatppuccinFrappeTheme class >> palette [
+ToBlackIrisFrappeTheme class >> palette [
 
 	^ #( rosewater 'f2d5cf' flamingo 'eebebe' pink 'f4b8e4' mauve 'ca9ee6' red 'e78284' maroon 'ea999c' peach 'ef9f76' yellow 'e5c890'
 	     green 'a6d189' teal '81c8be' sky '99d1db' sapphire '85c1dc' blue '8caaee' lavender 'babbf1' text 'c6d0f5' subtext1 'b5bfe2'

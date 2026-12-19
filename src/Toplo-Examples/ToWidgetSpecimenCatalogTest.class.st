@@ -36,6 +36,28 @@ ToWidgetSpecimenCatalogTest >> testPagesPartitionTheSpecimens [
 ]
 
 { #category : #tests }
+ToWidgetSpecimenCatalogTest >> testPanesOfTheDividerExampleHaveABorderAndAPadding [
+
+	| previousTheme space pane sides |
+	previousTheme := Toplo lastInstalledTheme.
+	space := BlSpace new.
+	space host: BlHeadlessHost default.
+	pane := ToWidgetSpecimenCatalog new paneWithDivider.
+	[
+		space show.
+		space deferAndSettle: [
+			space toTheme: ToRawTheme new.
+			space root addChild: pane ].
+		sides := pane children asArray select: [ :each | each isKindOf: ToPane ].
+		self assert: sides size equals: 2.
+		sides do: [ :each |
+			self assert: each border width > 0.
+			self assert: each padding left > 0 ] ] ensure: [
+			space close.
+			Toplo lastInstalledTheme: previousTheme ]
+]
+
+{ #category : #tests }
 ToWidgetSpecimenCatalogTest >> testSpecimenPageIsTheMethodProtocol [
 
 	| specimen |

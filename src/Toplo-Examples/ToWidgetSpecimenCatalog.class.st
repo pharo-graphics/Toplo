@@ -585,6 +585,21 @@ ToWidgetSpecimenCatalog >> newTabPane [
 	^ pane
 ]
 
+{ #category : #private }
+ToWidgetSpecimenCatalog >> newVisiblePaneNamed: aString [
+	"A pane has the color of the page and no border: I give it the ones of a container, each time a theme is installed."
+
+	| pane |
+	pane := ToPane vertical.
+	pane matchParent.
+	pane padding: (BlInsets all: 8).
+	pane addChild: (ToLabel text: aString).
+	pane addEventHandlerOn: ToInstallSkinEvent do: [ :event |
+		pane background: (pane valueOfTokenNamed: #'color-bg-container').
+		pane border: (BlBorder paint: (pane valueOfTokenNamed: #'color-border') width: 1) ].
+	^ pane
+]
+
 { #category : #accessing }
 ToWidgetSpecimenCatalog >> pageNames [
 
@@ -599,11 +614,7 @@ ToWidgetSpecimenCatalog >> paneWithDivider [
 	pane := ToPane horizontal.
 	pane hMatchParent.
 	pane height: 80.
-	#( 'Left' 'Right' ) do: [ :each |
-		pane addChild: (ToPane vertical
-			 matchParent;
-			 addChild: (ToLabel text: each);
-			 yourself) ].
+	#( 'Left' 'Right' ) do: [ :each | pane addChild: (self newVisiblePaneNamed: each) ].
 	pane addDividers.
 	^ pane
 ]

@@ -4,7 +4,7 @@ I am the abstract theme of the Catppuccin flavors (https://catppuccin.com/palett
 ## Examples
 
 ```
-ToCatppuccinMochaTheme exampleHeadings
+ToBlackIrisTheme exampleHeadings
 ```
 
 ## Design Rationale
@@ -83,7 +83,7 @@ ToCatppuccinTheme class >> circularMenuTokens [
 		  (#'color-bg-circular-menu' -> (self colorNamed: #surface0)).
 		  (#'color-bg-circular-menu-hover' -> self accentColor).
 		  (#'color-text-circular-menu-hover' -> (self colorNamed: #base)).
-		  (#'color-border-circular-menu' -> (self colorNamed: #base)) }
+		  (#'color-border-circular-menu' -> (self colorNamed: #crust)) }
 ]
 
 { #category : #palette }
@@ -115,8 +115,8 @@ ToCatppuccinTheme class >> defaultTokenProperties [
 	"The last value of a token wins, so mine replace the inherited ones."
 
 	| tokens |
-	tokens := self surfaceTokens , self windowTokens , self scrollbarTokens , self circularMenuTokens , self textTokens
-	          , self headingTokens , self accentTokens , self stateTokens , self controlTokens.
+	tokens := self surfaceTokens , self headerTokens , self windowTokens , self scrollbarTokens , self circularMenuTokens
+	          , self textTokens , self headingTokens , self accentTokens , self stateTokens , self controlTokens , self flavorTokens.
 	^ super defaultTokenProperties , (tokens collect: [ :each | ToTokenProperty name: each key value: each value ])
 ]
 
@@ -140,6 +140,25 @@ ToCatppuccinTheme class >> exampleHeadings [
 ]
 
 { #category : #'private - tokens' }
+ToCatppuccinTheme class >> flavorTokens [
+	"The tokens that a flavor colors differently from the other ones. They replace mine."
+
+	^ #(  )
+]
+
+{ #category : #'private - tokens' }
+ToCatppuccinTheme class >> headerTokens [
+
+	| base |
+	base := self colorNamed: #base.
+	^ {
+		  (#'color-bg-header' -> base).
+		  (#'color-bg-button' -> base).
+		  (#'color-bg-button-checked' -> self accentColor).
+		  (#'color-text-button-checked' -> base) }
+]
+
+{ #category : #'private - tokens' }
 ToCatppuccinTheme class >> headingTokens [
 	"The colors are those Catppuccin gives to the headings of a Markdown document."
 
@@ -157,7 +176,7 @@ ToCatppuccinTheme class >> instanceDefault [
 
 	<sampleInstance>
 	^ self isAbstract
-		  ifTrue: [ ToCatppuccinMochaTheme new ]
+		  ifTrue: [ ToBlackIrisTheme new ]
 		  ifFalse: [ self new ]
 ]
 
@@ -221,21 +240,26 @@ ToCatppuccinTheme class >> stateTokens [
 
 { #category : #'private - tokens' }
 ToCatppuccinTheme class >> surfaceTokens [
+	"The page is darker than the widgets placed on it."
 
 	| base surface0 surface1 |
 	base := self colorNamed: #base.
 	surface0 := self colorNamed: #surface0.
 	surface1 := self colorNamed: #surface1.
 	^ {
-		  (#'background-color' -> base).
+		  (#'background-color' -> (self colorNamed: #crust)).
 		  (#'color-bg-container' -> base).
 		  (#'color-bg-container-disabled' -> surface0).
+		  (#'color-bg-text-field' -> surface0).
 		  (#'color-bg-tooltip' -> (self colorNamed: #mantle)).
 		  (#'color-bg-text-active' -> surface1).
 		  (#'color-bg-text-hover' -> surface0).
 		  (#'color-border' -> surface1).
 		  (#'color-border-disabled' -> surface0).
-		  (#'border-paint' -> surface0).
+		  "The outline of the accordions, lists and menus. The overlay1 of the light flavor is too close to its base."
+		  (#'border-paint' -> (self colorNamed: (self isDark
+			     ifTrue: [ #overlay1 ]
+			     ifFalse: [ #overlay2 ]))).
 		  (#'segmented-background' -> (self colorNamed: #mantle)).
 		  (#'text-editor-background-disabled' -> surface0).
 		  (#'divider-hovered-background' -> surface0).

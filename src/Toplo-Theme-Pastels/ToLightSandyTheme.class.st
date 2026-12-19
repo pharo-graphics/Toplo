@@ -13,7 +13,7 @@ Class {
 	#category : #'Toplo-Theme-Pastels'
 }
 
-{ #category : #palette }
+{ #category : #colors }
 ToLightSandyTheme class >> circularMenuColor [
 	"Deeper than the other widgets, because the menu floats over them."
 
@@ -32,7 +32,7 @@ ToLightSandyTheme class >> palette [
 	^ #( primary 'fffce2' accent 'c8ceff' softAccent 'dcdfff' hover '95a1ff' tooltip 'ffffb5' ink '4450b8' )
 ]
 
-{ #category : #palette }
+{ #category : #colors }
 ToLightSandyTheme class >> secondaryColor [
 	"A deeper sand: the primary color is so pale that a paler tint of it looks white."
 

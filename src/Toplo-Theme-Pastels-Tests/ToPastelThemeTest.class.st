@@ -1,6 +1,6 @@
 "
 I test `ToPastelTheme` and its subclasses: the mapping of their colors to tokens, and the contrast of the texts.
-The skins are those of the Catppuccin themes, tested by `ToCatppuccinThemeTest`.
+The skins are those of `ToColoredTheme`, tested by `ToIrisThemeTest`.
 "
 Class {
 	#name : #ToPastelThemeTest,

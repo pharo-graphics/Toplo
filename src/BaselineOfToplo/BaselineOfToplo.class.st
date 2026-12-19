@@ -47,6 +47,40 @@ BaselineOfToplo >> postload: loader package: packageSpec [
 ]
 
 { #category : #baselines }
+BaselineOfToplo >> registerColoredThemePackages: spec [
+
+	spec package: #'Toplo-Theme-Colored' with: [
+			spec requires:
+				#( #Toplo #'Toplo-Theme' #'Toplo-Widget-Accordion'
+				   #'Toplo-Widget-Album' #'Toplo-Widget-Button'
+				   #'Toplo-Widget-Circular' #'Toplo-Widget-InnerWindow'
+				   #'Toplo-Widget-List' #'Toplo-Widget-Menu'
+				   #'Toplo-Widget-Select' #'Toplo-Widget-Table'
+				   #'Toplo-Widget-Tree' ) ].
+
+	spec package: #'Toplo-Theme-Colored-Tests' with: [
+			spec requires:
+				#( #'Toplo-Theme-Colored' #'Toplo-Theme-Iris'
+				   #'Toplo-Theme-Pastels' ) ].
+
+	spec
+		package: #'Toplo-Theme-Iris'
+		with: [ spec requires: #( #'Toplo-Theme-Colored' ) ].
+
+	spec
+		package: #'Toplo-Theme-Iris-Tests'
+		with: [ spec requires: #( #'Toplo-Theme-Iris' #'Toplo-Examples' ) ].
+
+	spec
+		package: #'Toplo-Theme-Pastels'
+		with: [ spec requires: #( #'Toplo-Theme-Colored' ) ].
+
+	spec
+		package: #'Toplo-Theme-Pastels-Tests'
+		with: [ spec requires: #( #'Toplo-Theme-Pastels' #'Toplo-Examples' ) ]
+]
+
+{ #category : #baselines }
 BaselineOfToplo >> registerPackages: spec [
 	"Core"
 
@@ -232,27 +266,7 @@ BaselineOfToplo >> registerPackages: spec [
 		package: #'Toplo-Theme-Bee-Tests'
 		with: [ spec requires: #( #Toplo #'Toplo-Theme-Bee' ) ].
 
-	spec package: #'Toplo-Theme-Catppuccin' with: [
-			spec requires:
-				#( #Toplo #'Toplo-Theme' #'Toplo-Widget-Accordion'
-				   #'Toplo-Widget-Album' #'Toplo-Widget-Button'
-				   #'Toplo-Widget-Circular' #'Toplo-Widget-InnerWindow'
-				   #'Toplo-Widget-List' #'Toplo-Widget-Menu'
-				   #'Toplo-Widget-Select' #'Toplo-Widget-Table'
-				   #'Toplo-Widget-Tree' ) ].
-
-	spec
-		package: #'Toplo-Theme-Catppuccin-Tests'
-		with: [ spec requires: #( #'Toplo-Theme-Catppuccin' #'Toplo-Examples' ) ].
-
-	spec package: #'Toplo-Theme-Pastels' with: [
-			spec requires:
-				#( #'Toplo-Theme-Catppuccin' #'Toplo-Widget-Album'
-				   #'Toplo-Widget-List' ) ].
-
-	spec
-		package: #'Toplo-Theme-Pastels-Tests'
-		with: [ spec requires: #( #'Toplo-Theme-Pastels' #'Toplo-Examples' ) ].
+	self registerColoredThemePackages: spec.
 
 	spec
 		package: #'Toplo-Theme-Examples'

@@ -47,6 +47,40 @@ BaselineOfToplo >> postload: loader package: packageSpec [
 ]
 
 { #category : #baselines }
+BaselineOfToplo >> registerColoredThemePackages: spec [
+
+	spec package: #'Toplo-Theme-Colored' with: [
+			spec requires:
+				#( #Toplo #'Toplo-Theme' #'Toplo-Widget-Accordion'
+				   #'Toplo-Widget-Album' #'Toplo-Widget-Button'
+				   #'Toplo-Widget-Circular' #'Toplo-Widget-InnerWindow'
+				   #'Toplo-Widget-List' #'Toplo-Widget-Menu'
+				   #'Toplo-Widget-Select' #'Toplo-Widget-Table'
+				   #'Toplo-Widget-Tree' ) ].
+
+	spec package: #'Toplo-Theme-Colored-Tests' with: [
+			spec requires:
+				#( #'Toplo-Theme-Colored' #'Toplo-Theme-Iris'
+				   #'Toplo-Theme-Pastels' ) ].
+
+	spec
+		package: #'Toplo-Theme-Iris'
+		with: [ spec requires: #( #'Toplo-Theme-Colored' ) ].
+
+	spec
+		package: #'Toplo-Theme-Iris-Tests'
+		with: [ spec requires: #( #'Toplo-Theme-Iris' #'Toplo-Examples' ) ].
+
+	spec
+		package: #'Toplo-Theme-Pastels'
+		with: [ spec requires: #( #'Toplo-Theme-Colored' ) ].
+
+	spec
+		package: #'Toplo-Theme-Pastels-Tests'
+		with: [ spec requires: #( #'Toplo-Theme-Pastels' #'Toplo-Examples' ) ]
+]
+
+{ #category : #baselines }
 BaselineOfToplo >> registerPackages: spec [
 	"Core"
 
@@ -175,10 +209,18 @@ BaselineOfToplo >> registerPackages: spec [
 
 	spec package: #'Toplo-Examples' with: [
 			spec requires:
-				#( #Toplo #'Toplo-Widget-Album' #'Toplo-Widget-Button'
-				   #'Toplo-Widget-Select' #'Toplo-Widget-Image'
-				   #'Toplo-Widget-InnerWindow' #'Toplo-Widget-List'
-				   #'Toplo-Widget-Menu' #'Toplo-Widget-Pane' ) ].
+				#( #Toplo #'Toplo-Widget-Accordion' #'Toplo-Widget-Album'
+				   #'Toplo-Widget-Button' #'Toplo-Widget-Circular'
+				   #'Toplo-Widget-Diff' #'Toplo-Widget-Empty'
+				   #'Toplo-Widget-Float' #'Toplo-Widget-Select'
+				   #'Toplo-Widget-Image' #'Toplo-Widget-InnerWindow'
+				   #'Toplo-Widget-List' #'Toplo-Widget-Menu'
+				   #'Toplo-Widget-Pane' #'Toplo-Widget-ProgressBar'
+				   #'Toplo-Widget-Slider' #'Toplo-Widget-TabPane'
+				   #'Toplo-Widget-Table' #'Toplo-Widget-Tag'
+				   #'Toplo-Widget-Tree' #'Toplo-Incubator' #'Toplo-Theme-Bee'
+				   #'Toplo-Imported-Icons-AntDesign'
+				   #'Toplo-Imported-Icons-MaterialDesign' ) ].
 
 	spec package: #'Toplo-Widget-Select' with: [
 			spec requires:
@@ -223,6 +265,8 @@ BaselineOfToplo >> registerPackages: spec [
 	spec
 		package: #'Toplo-Theme-Bee-Tests'
 		with: [ spec requires: #( #Toplo #'Toplo-Theme-Bee' ) ].
+
+	self registerColoredThemePackages: spec.
 
 	spec
 		package: #'Toplo-Theme-Examples'

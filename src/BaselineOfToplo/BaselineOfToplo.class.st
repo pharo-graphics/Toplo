@@ -175,10 +175,18 @@ BaselineOfToplo >> registerPackages: spec [
 
 	spec package: #'Toplo-Examples' with: [
 			spec requires:
-				#( #Toplo #'Toplo-Widget-Album' #'Toplo-Widget-Button'
-				   #'Toplo-Widget-Select' #'Toplo-Widget-Image'
-				   #'Toplo-Widget-InnerWindow' #'Toplo-Widget-List'
-				   #'Toplo-Widget-Menu' #'Toplo-Widget-Pane' ) ].
+				#( #Toplo #'Toplo-Widget-Accordion' #'Toplo-Widget-Album'
+				   #'Toplo-Widget-Button' #'Toplo-Widget-Circular'
+				   #'Toplo-Widget-Diff' #'Toplo-Widget-Empty'
+				   #'Toplo-Widget-Float' #'Toplo-Widget-Select'
+				   #'Toplo-Widget-Image' #'Toplo-Widget-InnerWindow'
+				   #'Toplo-Widget-List' #'Toplo-Widget-Menu'
+				   #'Toplo-Widget-Pane' #'Toplo-Widget-ProgressBar'
+				   #'Toplo-Widget-Slider' #'Toplo-Widget-TabPane'
+				   #'Toplo-Widget-Table' #'Toplo-Widget-Tag'
+				   #'Toplo-Widget-Tree' #'Toplo-Incubator' #'Toplo-Theme-Bee'
+				   #'Toplo-Imported-Icons-AntDesign'
+				   #'Toplo-Imported-Icons-MaterialDesign' ) ].
 
 	spec package: #'Toplo-Widget-Select' with: [
 			spec requires:
@@ -223,6 +231,16 @@ BaselineOfToplo >> registerPackages: spec [
 	spec
 		package: #'Toplo-Theme-Bee-Tests'
 		with: [ spec requires: #( #Toplo #'Toplo-Theme-Bee' ) ].
+
+	spec package: #'Toplo-Theme-Catppuccin' with: [
+			spec requires:
+				#( #Toplo #'Toplo-Theme' #'Toplo-Widget-Album'
+				   #'Toplo-Widget-Circular' #'Toplo-Widget-InnerWindow'
+				   #'Toplo-Widget-Menu' ) ].
+
+	spec
+		package: #'Toplo-Theme-Catppuccin-Tests'
+		with: [ spec requires: #( #'Toplo-Theme-Catppuccin' #'Toplo-Widget-List' ) ].
 
 	spec
 		package: #'Toplo-Theme-Examples'

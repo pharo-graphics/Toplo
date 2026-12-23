@@ -19,5 +19,7 @@ ToProgressCircleSkin >> installSkinEvent: anEvent [
 				withValue: (e valueOfTokenNamed: #'color-bg-container-disabled').
 			e
 				addTokenNamed: #progressCircleProgressBarBackground
-				withValue: (e valueOfTokenNamed: #'color-primary') ]
+				withValue: (e valueOfTokenNamed: #'color-primary').
+			"The borders take their colors from these tokens, and must change with the theme even if the extent does not."
+			e resizeProgressBar ]
 ]

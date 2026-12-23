@@ -23,6 +23,13 @@ ToLabelAttributesBuilder >> attribute: aTextAttribute [
 	label text attribute: aTextAttribute
 ]
 
+{ #category : #'api - text style' }
+ToLabelAttributesBuilder >> foreground: aBlPaint [
+	"The skins color my label with this message, so its text has to keep its own colors"
+
+	self defaultForeground: aBlPaint
+]
+
 { #category : #accessing }
 ToLabelAttributesBuilder >> label: aLabel [
 

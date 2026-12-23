@@ -1,5 +1,5 @@
 "
-I check that dragging a `ToPaneDivider` moves it and resizes its elements, and that it is placed in the middle of the gap between them.
+I check that dragging a `ToPaneDivider` moves it and resizes its elements, that nothing else changes their shares of the pane, and that it is placed in the middle of the gap between them.
 "
 Class {
 	#name : #ToPaneDividerTest,
@@ -21,6 +21,13 @@ ToPaneDividerTest >> drag: aDivider from: aStartPoint to: anEndPoint [
 ]
 
 { #category : #helpers }
+ToPaneDividerTest >> elementsOf: aPane [
+	"Answer the children of a pane without its dividers."
+
+	^ aPane children copyWithoutAll: aPane dividers
+]
+
+{ #category : #helpers }
 ToPaneDividerTest >> newPaneWithDivider [
 	"Answer an open horizontal pane with two elements of fixed width and the divider between them."
 
@@ -35,6 +42,24 @@ ToPaneDividerTest >> newPaneWithDivider [
 	pane addDividers.
 	space root addChild: pane.
 	self settle.
+	^ pane
+]
+
+{ #category : #helpers }
+ToPaneDividerTest >> newPaneWithWeights: weights [
+	"Answer an open horizontal pane of 400 pixels whose elements share the width, with a divider between them."
+
+	| pane |
+	pane := ToPane horizontal withNullSkin.
+	pane extent: 400 @ 300.
+	pane addChildren: (weights collect: [ :weight |
+		 ToElement new
+			 matchParent;
+			 constraintsDo: [ :constraints | constraints linear weight: weight ];
+			 yourself ]).
+	space root addChild: pane.
+	self settle.
+	space deferAndSettle: [ pane addDividers ].
 	^ pane
 ]
 
@@ -70,6 +95,23 @@ ToPaneDividerTest >> settle [
 ]
 
 { #category : #tests }
+ToPaneDividerTest >> testDragBesideAnElementOfFixedWidth [
+	"The fixed element does not share the pane in proportion to its weight, so it must not count in the weights of the other ones."
+
+	| pane elements |
+	elements := (1 to: 3) collect: [ :index | ToElement new matchParent ].
+	elements first width: 100.
+	pane := ToPane horizontal withNullSkin.
+	pane extent: 500 @ 300.
+	pane addChildren: elements.
+	pane addDividers.
+	space root addChild: pane.
+	self settle.
+	self drag: pane dividers first from: 100 @ 50 to: 150 @ 50.
+	self assert: (self widthsOf: pane) equals: #( 150 150 200 )
+]
+
+{ #category : #tests }
 ToPaneDividerTest >> testDragDispatchesOneDividerDragEvent [
 
 	| divider count |
@@ -78,6 +120,45 @@ ToPaneDividerTest >> testDragDispatchesOneDividerDragEvent [
 	divider addEventHandlerOn: ToDividerDragEvent do: [ :event | count := count + 1 ].
 	self drag: divider from: 100 @ 50 to: 130 @ 50.
 	self assert: count equals: 1
+]
+
+{ #category : #tests }
+ToPaneDividerTest >> testDragInAVerticalPaneKeepsTheSizesOfTheOtherElements [
+
+	| pane elements |
+	elements := (1 to: 4) collect: [ :index | ToElement new matchParent ].
+	pane := ToPane vertical withNullSkin.
+	pane extent: 300 @ 400.
+	pane addChildren: elements.
+	pane addDividers.
+	space root addChild: pane.
+	self settle.
+	self drag: pane dividers first from: 50 @ 100 to: 50 @ 130.
+	self assert: (elements collect: [ :element | element height rounded ] as: Array) equals: #( 130 70 100 100 )
+]
+
+{ #category : #tests }
+ToPaneDividerTest >> testDragKeepsTheShareOfAHiddenElement [
+
+	| pane hidden |
+	pane := self newPaneWithWeights: #( 1 1 2 ).
+	hidden := (self elementsOf: pane) first.
+	space deferAndSettle: [ hidden visibility: BlVisibility gone ].
+	self drag: pane dividers second from: 133 @ 50 to: 200 @ 50.
+	space deferAndSettle: [ hidden visibility: BlVisibility visible ].
+	self assert: hidden width rounded equals: 100
+]
+
+{ #category : #tests }
+ToPaneDividerTest >> testDragKeepsTheSizesOfTheOtherElements [
+
+	| pane |
+	pane := self newPaneWithWeights: #( 1 1 2 ).
+	self drag: pane dividers first from: 100 @ 50 to: 130 @ 50.
+	self assert: (self widthsOf: pane) equals: #( 130 70 200 ).
+
+	self drag: pane dividers second from: 200 @ 50 to: 240 @ 50.
+	self assert: (self widthsOf: pane) equals: #( 130 110 160 )
 ]
 
 { #category : #tests }
@@ -91,6 +172,15 @@ ToPaneDividerTest >> testDragMovesDivider [
 ]
 
 { #category : #tests }
+ToPaneDividerTest >> testDragPastAnElementKeepsTheSizesOfTheOtherElements [
+
+	| pane |
+	pane := self newPaneWithWeights: #( 1 1 2 ).
+	self drag: pane dividers first from: 100 @ 50 to: 300 @ 50.
+	self assert: (self widthsOf: pane) equals: #( 199 1 200 )
+]
+
+{ #category : #tests }
 ToPaneDividerTest >> testDragResizesElements [
 
 	| pane |
@@ -98,6 +188,30 @@ ToPaneDividerTest >> testDragResizesElements [
 	self drag: pane dividers first from: 100 @ 50 to: 130 @ 50.
 	self assert: pane firstChild width equals: 130.
 	self assert: pane children second width equals: 170
+]
+
+{ #category : #tests }
+ToPaneDividerTest >> testElementNarrowerThanItsMarginComesBackWithItsSize [
+
+	| pane |
+	pane := self newPaneWithWeights: #( 1 1 ).
+	(self elementsOf: pane) do: [ :element | element margin: (BlInsets all: 20) ].
+	pane width: 50.
+	self settle.
+	pane width: 400.
+	self settle.
+	self assert: (self widthsOf: pane) equals: #( 160 160 )
+]
+
+{ #category : #tests }
+ToPaneDividerTest >> testHiddenElementComesBackWithItsSize [
+
+	| pane |
+	pane := self newPaneWithWeights: #( 1 1 2 ).
+	(self elementsOf: pane) do: [ :element |
+		space deferAndSettle: [ element visibility: BlVisibility gone ].
+		space deferAndSettle: [ element visibility: BlVisibility visible ].
+		self assert: (self widthsOf: pane) equals: #( 100 100 200 ) ]
 ]
 
 { #category : #tests }
@@ -115,4 +229,53 @@ ToPaneDividerTest >> testHorizontalDividerIsCenteredWithSymmetricMargin [
 	| divider |
 	divider := (self newVerticalPaneWithLowerMargin: (BlInsets all: 20)) dividers first.
 	self assert: divider position y + (divider thickness / 2) equals: 100
+]
+
+{ #category : #tests }
+ToPaneDividerTest >> testResizedPaneWithOneDividerKeepsTheShares [
+
+	| pane elements |
+	pane := ToPane horizontal withNullSkin.
+	pane extent: 400 @ 300.
+	elements := (1 to: 4) collect: [ :index | ToElement new matchParent ].
+	pane addChildren: elements.
+	pane addDividerBetween: elements first and: elements second.
+	space root addChild: pane.
+	self settle.
+	self assert: (self widthsOf: pane) equals: #( 100 100 100 100 ).
+
+	pane width: 800.
+	self settle.
+	self assert: (self widthsOf: pane) equals: #( 200 200 200 200 )
+]
+
+{ #category : #tests }
+ToPaneDividerTest >> testShowAnElementHiddenAtTheOpening [
+
+	| pane hidden shown |
+	hidden := ToElement new
+		          matchParent;
+		          visibility: BlVisibility gone;
+		          yourself.
+	shown := ToElement new matchParent.
+	pane := ToPane horizontal withNullSkin.
+	pane extent: 400 @ 300.
+	pane addChildren: {
+		hidden.
+		shown }.
+	pane addDividers.
+	space root addChild: pane.
+	self settle.
+	self assert: shown width equals: 400.
+
+	hidden visibility: BlVisibility visible.
+	self settle.
+	self assert: hidden width equals: 200.
+	self assert: shown width equals: 200
+]
+
+{ #category : #helpers }
+ToPaneDividerTest >> widthsOf: aPane [
+
+	^ (self elementsOf: aPane) collect: [ :element | element width rounded ] as: Array
 ]

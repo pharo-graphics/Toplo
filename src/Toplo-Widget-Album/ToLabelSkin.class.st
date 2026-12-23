@@ -36,12 +36,13 @@ ToLabelSkin >> installSkinEvent: anEvent [
 
 	super installSkinEvent: anEvent.
 	anEvent elementDo: [ :e |
-			e textAttributesBuilder
-				defaultFontSize: (e valueOfTokenNamed: #'font-size');
-				lineSpacing: (e valueOfTokenNamed: #'line-height');
-				attribute: (e valueOfTokenNamed: #'font-weight-attribute');
-				foreground: (e valueOfTokenNamed: #'color-text').
-			e applyStyle ]
+		e textAttributesBuilder
+			defaultFontName: (e valueOfTokenNamed: #'font-name');
+			defaultFontSize: (e valueOfTokenNamed: #'font-size');
+			lineSpacing: (e valueOfTokenNamed: #'line-height');
+			attribute: (e valueOfTokenNamed: #'font-weight-attribute');
+			foreground: (e valueOfTokenNamed: #'color-text').
+		e applyStyle ]
 ]
 
 { #category : #'event handling' }

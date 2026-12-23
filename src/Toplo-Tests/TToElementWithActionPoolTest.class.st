@@ -38,6 +38,18 @@ TToElementWithActionPoolTest >> testCheckAction [
 ]
 
 { #category : #tests }
+TToElementWithActionPoolTest >> testCheckActionThatUnchecksItsElement [
+	"For example, a button that refuses to stay pressed"
+
+	| toggle |
+	toggle := ToToggleButton labelText: 'Toggle'.
+	toggle checkAction: [ toggle checked: false ].
+	space deferAndSettle: [ space root addChild: toggle ].
+	toggle eventSimulator click.
+	self deny: toggle checked
+]
+
+{ #category : #tests }
 TToElementWithActionPoolTest >> testCheckActionWith [
 
 	| received checkable value |

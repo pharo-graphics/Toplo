@@ -56,13 +56,16 @@ ToLabelMultiLineInnerElement >> emptyTextElement [
 
 { #category : #initialization }
 ToLabelMultiLineInnerElement >> initialize [
+	"I do not clip my lines, because their last letter can be drawn over their end, in italic for example."
 
 	super initialize.
 
 	lines := #(  ).
-	self fitContent.
-	self layout: BlLinearLayout vertical.
-	self preventMouseEvents
+	self
+		fitContent;
+		layout: BlLinearLayout vertical;
+		clipChildren: false;
+		preventMouseEvents
 ]
 
 { #category : #testing }
@@ -73,9 +76,9 @@ ToLabelMultiLineInnerElement >> isMonoLine [
 
 { #category : #testing }
 ToLabelMultiLineInnerElement >> isWrap [
-	"I wrap when I match the width of my parent. Otherwise, my lines are as long as their text."
+	"I wrap when my parent limits my width. Otherwise, my lines are as long as their text."
 
-	^ self isHMatchParent
+	^ self isHFitContentLimited
 ]
 
 { #category : #'instance creation' }
@@ -92,15 +95,13 @@ ToLabelMultiLineInnerElement >> newEditor [
 
 { #category : #'private - text splitting' }
 ToLabelMultiLineInnerElement >> newLineElement [
-	"New lines are created at each text change: they must keep the wrapping state."
+	"A line is as wide as its text, up to my own limit when I wrap."
 
-	| element |
-	element := AlbTextEditorSegmentElement new
-		           layout: BlFlowLayout new;
-		           fitContent;
-		           yourself.
-	self isWrap ifTrue: [ element hMatchParent ].
-	^ element
+	^ AlbTextEditorSegmentElement new
+		  layout: ToLabelLineLayout new;
+		  hFitContentLimited;
+		  vFitContent;
+		  yourself
 ]
 
 { #category : #'private - text splitting' }
@@ -118,11 +119,7 @@ ToLabelMultiLineInnerElement >> newTextElementWith: aText [
 { #category : #'private - text splitting' }
 ToLabelMultiLineInnerElement >> splitText [
 
-	lines ifNotEmpty: [
-		self removeChildren: lines.
-		lines := #(  ) ].
-	"text ifNil: [ ^ self ]."
-	text ifEmpty: [ ^ self ].
+	self removeChildren: lines.
 	lines := self collectNewLines.
 	self addChildren: lines
 ]
@@ -149,13 +146,8 @@ ToLabelMultiLineInnerElement >> textChanged [
 
 { #category : #accessing }
 ToLabelMultiLineInnerElement >> wrap: aBoolean [
-	"Wrapping needs a bounded width for each line, so lines and I match the parent's width."
+	"I am as wide as my text, up to the width of my parent when I wrap.
+	I do not send #hFitContent to remove this limit: it does nothing, because an element with a limit fits its content too."
 
-	aBoolean
-		ifTrue: [ self hMatchParent ]
-		ifFalse: [ self hFitContent ].
-	lines do: [ :each |
-		aBoolean
-			ifTrue: [ each hMatchParent ]
-			ifFalse: [ each hFitContent ] ]
+	self constraintsDo: [ :elementConstraints | aBoolean ifTrue: [ elementConstraints horizontal fitContentLimited ] ifFalse: [ elementConstraints horizontal fitContent ] ]
 ]

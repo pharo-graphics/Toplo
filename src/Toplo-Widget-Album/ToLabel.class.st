@@ -1,5 +1,5 @@
 "
-I show a text in a single line or, if I am multi-line, in several lines. See #wrap: for fitting the lines to my width.
+I show a text in a single line or, if I am multi-line, in several lines. When I can be too narrow for my text, see #ellipsized: for ending a single line with three dots and #wrap: for fitting the lines to my width.
 "
 Class {
 	#name : #ToLabel,
@@ -136,6 +136,19 @@ ToLabel >> editorWindowManager [
 	^ editorWindowManager 
 ]
 
+{ #category : #accessing }
+ToLabel >> ellipsized: aBoolean [
+	"When I am too narrow for my text, show its beginning followed by '...' (true) or cut it at my border (false).
+	Ellipsizing makes me mono-line. Not ellipsizing never changes my line mode.
+	When ellipsizing, a fitContent width is limited to the room of my parent: see #hFitContent.
+	My text does not change."
+
+	self isEllipsized = aBoolean ifTrue: [ ^ self ].
+	self beMonoLine.
+	innerElement ellipsized: aBoolean.
+	self isHFitContent ifTrue: [ self hFitContent ]
+]
+
 { #category : #'api - text font' }
 ToLabel >> fontName: aString [
 
@@ -153,6 +166,15 @@ ToLabel >> foreground: aBlPaint [
 
 	"self text asString = '3: Arizona' ifTrue: [ 'foreground. ' trace. aBlPaint traceCr ]."
 	self attributesBuilder attribute: (BlTextForegroundAttribute paint: aBlPaint)
+]
+
+{ #category : #'t - layout resizable' }
+ToLabel >> hFitContent [
+	"When my text adapts to my width, I am at most as wide as the room of my parent: without this limit, I would always be as wide as my text.
+	Otherwise, I set the resizer myself because super does nothing on a width that already has a limit."
+
+	innerElement isHFitContentLimited ifTrue: [ ^ self hFitContentLimited ].
+	self resizerDo: [ :layoutConstraints | layoutConstraints horizontal fitContent ]
 ]
 
 { #category : #'private-editing' }
@@ -226,6 +248,12 @@ ToLabel >> isEditable: aBoolean [
 ]
 
 { #category : #testing }
+ToLabel >> isEllipsized [
+
+	^ innerElement isEllipsized
+]
+
+{ #category : #testing }
 ToLabel >> isFrozen [
 
 	^ false
@@ -263,16 +291,17 @@ ToLabel >> monoLine: aBoolean [
 
 { #category : #accessing }
 ToLabel >> multiLine: aBoolean [
+	"Changing my line mode ends the ellipsis or the wrapping, with the limit that they give to my width."
 
 	| inner |
-	aBoolean
-		ifTrue: [
-			self isMultiLine ifTrue: [ ^ self ].
-			inner := ToLabelMultiLineInnerElement new ]
-		ifFalse: [
-			self isMonoLine ifTrue: [ ^ self ].
-			inner := ToLabelMonoLineInnerElement new ].
-	self restoreTextAfter: [ self innerElement: inner ]
+	self isMultiLine = aBoolean ifTrue: [ ^ self ].
+	self
+		ellipsized: false;
+		wrap: false.
+	inner := aBoolean ifTrue: [ ToLabelMultiLineInnerElement new ] ifFalse: [ ToLabelMonoLineInnerElement new ].
+	"The text comes first, because a pulse can lay out the element as soon as it is added"
+	inner text: self text.
+	self innerElement: inner
 ]
 
 { #category : #'t - element with content editor' }
@@ -309,6 +338,17 @@ ToLabel >> oblique [
 ToLabel >> onInstalledEditorManager: anEditorManager [
 
 	editorWindowManager := anEditorManager
+]
+
+{ #category : #layout }
+ToLabel >> onMeasure: anExtentMeasurementSpec [
+	"When I wrap, I adapt to the width of the parent that I match. If it has none yet, its other children choose it, because my text would make it as wide as a single line.
+	The layout of my superclass does not give the limits of my width to my inner element, which needs them to wrap or to end with three dots."
+
+	| widthSpec |
+	widthSpec := anExtentMeasurementSpec widthSpec.
+	(self isWrap and: [ self isHMatchParent and: [ widthSpec isUnspecified ] ]) ifTrue: [ ^ self measuredExtent: 0 @ 0 ].
+	super onMeasure: (widthSpec min: self minWidth max: self maxWidth) @ anExtentMeasurementSpec heightSpec
 ]
 
 { #category : #'private-change' }
@@ -396,16 +436,6 @@ ToLabel >> regular [
 	self attributesBuilder attribute: BlFontWeightAttribute normal
 ]
 
-{ #category : #'private-change' }
-ToLabel >> restoreTextAfter: aBlock [
-
-	| t |
-	t := self innerElement ifNotNil: [ :inner | inner text ].
-	aBlock value.
-	t ifNil: [ ^ self ].
-	self text: t
-]
-
 { #category : #rotation }
 ToLabel >> rotateBy: aDegreesAngle [
 
@@ -486,8 +516,11 @@ ToLabel >> whenEditorOpenedDo: aValuable [
 ToLabel >> wrap: aBoolean [
 	"Fit the lines to my width (true) or only break at line delimiters (false).
 	Wrapping makes me multi-line. Not wrapping never changes my line mode.
-	When wrapping, my width must be bounded by my parent: do not leave me with fitContent width (e.g. send #hMatchParent), or I will collapse to zero width."
+	When wrapping, a fitContent width is limited to the room of my parent: see #hFitContent.
+	When I match the width of my parent, it must have one: a parent that fits its content only takes the width of its other children."
 
-	aBoolean ifTrue: [ self beMultiLine ].
-	self isMultiLine ifTrue: [ innerElement wrap: aBoolean ]
+	self isWrap = aBoolean ifTrue: [ ^ self ].
+	self beMultiLine.
+	innerElement wrap: aBoolean.
+	self isHFitContent ifTrue: [ self hFitContent ]
 ]

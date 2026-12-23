@@ -179,6 +179,19 @@ ToPaneDividerEventHandler >> otherResizedElementFrom: aResizedElement event: anE
 		  ifFalse: [ divider firstResizedElement ]
 ]
 
+{ #category : #'event handling' }
+ToPaneDividerEventHandler >> replaceResizedElement: anElement with: anotherElement [
+	"Listen to anotherElement in place of anElement"
+
+	additionalHandlers := additionalHandlers collect: [ :association |
+		                      association key == anElement
+			                      ifTrue: [
+				                      anElement removeEventHandler: association value.
+				                      anotherElement addEventHandler: association value.
+				                      anotherElement -> association value ]
+			                      ifFalse: [ association ] ]
+]
+
 { #category : #'dnd handlers' }
 ToPaneDividerEventHandler >> resizeBounds: aBlBounds by: aPoint onEvent: anEvent [
 

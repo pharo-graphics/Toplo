@@ -27,14 +27,15 @@ ToPaneDivider exampleDefault
 
 ## Invariants and Assumptions
 
-- My two elements are children of the same pane as me, and stay so as long as I am there.
+- My two elements are children of the same pane as me, and stay so as long as I am there. When `ToPane>>replaceChild:with:` replaces one of them, its replacement becomes mine.
 "
 Class {
 	#name : #ToPaneDivider,
 	#superclass : #ToDivider,
 	#instVars : [
 		'firstResizedElement',
-		'secondResizedElement'
+		'secondResizedElement',
+		'resizingHandler'
 	],
 	#category : #'Toplo-Widget-Pane-Core'
 }
@@ -123,14 +124,16 @@ ToPaneDivider >> bottomResizedElement [
 
 { #category : #layout }
 ToPaneDivider >> canApplyLayoutOnPanes [
+	"An element that is being replaced has no parent. Its size must not change the weight of the other one."
 
-	^ self hasParent and: [ self parent width isZero not ]
+	^ self hasParent and: [ self parent width isZero not and: [ self firstResizedElement hasParent and: [ self secondResizedElement hasParent ] ] ]
 ]
 
 { #category : #initialization }
-ToPaneDivider >> defaultEventHandler [ 
+ToPaneDivider >> defaultEventHandler [
+	"I keep it, because it has to listen to the elements that replace mine"
 
-	^ ToPaneDividerEventHandler new
+	^ resizingHandler := ToPaneDividerEventHandler new
 ]
 
 { #category : #accessing }
@@ -232,6 +235,14 @@ ToPaneDivider >> onMeasure: anExtentMeasurementSpec [
 	self isHorizontal
 		ifTrue: [ self measureHorizontally ]
 		ifFalse: [ self measureVertically ]
+]
+
+{ #category : #accessing }
+ToPaneDivider >> replaceResizedElement: anElement with: anotherElement [
+
+	firstResizedElement == anElement ifTrue: [ firstResizedElement := anotherElement ].
+	secondResizedElement == anElement ifTrue: [ secondResizedElement := anotherElement ].
+	resizingHandler replaceResizedElement: anElement with: anotherElement
 ]
 
 { #category : #accessing }

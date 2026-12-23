@@ -95,6 +95,24 @@ ToPaneDividerTest >> settle [
 ]
 
 { #category : #tests }
+ToPaneDividerTest >> testDividerFollowsTheReplacementOfAChild [
+
+	| pane replacement divider |
+	pane := self newPaneWithDivider.
+	replacement := ToElement new
+		               vMatchParent;
+		               width: 200;
+		               yourself.
+	pane replaceChild: pane children second with: replacement.
+	self settle.
+	pane firstChild width: 150.
+	self settle.
+	divider := pane dividers first.
+	self assert: replacement position x equals: 150.
+	self assert: divider position x + (divider thickness / 2) equals: 150
+]
+
+{ #category : #tests }
 ToPaneDividerTest >> testDragBesideAnElementOfFixedWidth [
 	"The fixed element does not share the pane in proportion to its weight, so it must not count in the weights of the other ones."
 
@@ -191,6 +209,22 @@ ToPaneDividerTest >> testDragResizesElements [
 ]
 
 { #category : #tests }
+ToPaneDividerTest >> testDragResizesTheReplacementOfAChild [
+
+	| pane replacement |
+	pane := self newPaneWithDivider.
+	replacement := ToElement new
+		               vMatchParent;
+		               width: 100;
+		               yourself.
+	pane replaceChild: pane firstChild with: replacement.
+	self settle.
+	self drag: pane dividers first from: 100 @ 50 to: 130 @ 50.
+	self assert: replacement width equals: 130.
+	self assert: pane children second width equals: 170
+]
+
+{ #category : #tests }
 ToPaneDividerTest >> testElementNarrowerThanItsMarginComesBackWithItsSize [
 
 	| pane |
@@ -229,6 +263,41 @@ ToPaneDividerTest >> testHorizontalDividerIsCenteredWithSymmetricMargin [
 	| divider |
 	divider := (self newVerticalPaneWithLowerMargin: (BlInsets all: 20)) dividers first.
 	self assert: divider position y + (divider thickness / 2) equals: 100
+]
+
+{ #category : #tests }
+ToPaneDividerTest >> testReplaceAChildKeepsTheWeightsDuringAPulse [
+	"The process of the test runs below the one of the host, so the space is laid out between the removal of the child and the addition of its replacement"
+
+	| pane first second replacement process priority |
+	pane := self newPaneWithWeights: #( 1 3 ).
+	first := pane firstChild.
+	second := pane children second.
+	replacement := ToElement new constraints: first constraints.
+	process := Processor activeProcess.
+	priority := process priority.
+	process priority: space host pulseLoop processPriority - 1.
+	[ pane replaceChild: first with: replacement ] ensure: [ process priority: priority ].
+	self settle.
+	self assert: replacement width equals: 100.
+	self assert: second width equals: 300
+]
+
+{ #category : #tests }
+ToPaneDividerTest >> testReplacementOfAChildKeepsItsShareOfAWiderPane [
+
+	| pane first second replacement |
+	pane := self newPaneWithWeights: #( 1 3 ).
+	first := pane firstChild.
+	second := pane children second.
+	replacement := ToElement new constraints: first constraints.
+	space deferAndSettle: [ pane replaceChild: first with: replacement ].
+	self assert: replacement width equals: 100.
+
+	pane width: 800.
+	self settle.
+	self assert: replacement width equals: 200.
+	self assert: second width equals: 600
 ]
 
 { #category : #tests }

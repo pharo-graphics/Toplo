@@ -590,7 +590,7 @@ ToSandBox class >> example_AllClasses [
 	l := self classTree.
 	l dataAccessor addAll:
 		(((Smalltalk globals allClasses copyFrom: 1 to: 50) select: [ :cls |
-			  cls subclasses notEmpty ]) sorted: [ :a :b | a name < b name ]).
+			  cls subclasses isNotEmpty ]) sorted: [ :a :b | a name < b name ]).
 	l openInSpace.
 	^ l
 ]
@@ -604,7 +604,7 @@ ToSandBox class >> example_AllClassesFiniteWithCheckbox [
 	l useInfiniteLayout: false.
 	l dataAccessor addAll:
 		(((Smalltalk globals allClasses copyFrom: 1 to: 1000) select: [ :cls |
-			  cls subclasses notEmpty ]) sorted: [ :a :b | a name < b name ]).
+			  cls subclasses isNotEmpty ]) sorted: [ :a :b | a name < b name ]).
 
 	l toConfiguration useCheckbox: true.
 	l openInSpace.
@@ -621,7 +621,7 @@ ToSandBox class >> example_AllClassesWithCheckbox [
 	l useScrollbar: true.
 	l dataAccessor addAll:
 		(((Smalltalk globals allClasses "copyFrom: 1 to: 50") select: [ :cls |
-			  cls subclasses notEmpty ]) sorted: [ :a :b | a name < b name ]).
+			  cls subclasses isNotEmpty ]) sorted: [ :a :b | a name < b name ]).
 	l useCheckbox: true.
 	pane addChild: l.
 	pane openInSpace.

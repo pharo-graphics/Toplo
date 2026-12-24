@@ -166,6 +166,26 @@ TToElementWithContextMenuTest >> testContextMenuRequest [
 ]
 
 { #category : #tests }
+TToElementWithContextMenuTest >> testContextMenuWithoutItemDoesNotOpen [
+	"The right click is then for the menu of a parent"
+
+	| parent child |
+	child := ToElement new
+		         extent: 50 @ 50;
+		         contextMenuBuilder: [ :menu :request |  ];
+		         yourself.
+	parent := ToElement new
+		          extent: 100 @ 100;
+		          contextMenuBuilder: [ :menu :request | menu addItem: ToMenuItem new ];
+		          addChild: child;
+		          yourself.
+	space deferAndSettle: [ space root addChild: parent ].
+	child eventSimulator secondaryClick.
+	self deny: child hasContextMenu.
+	self assert: parent hasContextMenu
+]
+
+{ #category : #tests }
 TToElementWithContextMenuTest >> testCurrentContextMenu [
 
 	| e ttwin |

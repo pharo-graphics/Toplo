@@ -194,6 +194,13 @@ ToPopupWindowManager >> installOutsideEventFilter [
 	anchorElement space root addEventFilter: outsideEventFilter
 ]
 
+{ #category : #'window handling' }
+ToPopupWindowManager >> isCurrentWindowEmpty [
+	"Hook. An empty window does not open, and the event is left to the parents of my element."
+
+	^ false
+]
+
 { #category : #accessing }
 ToPopupWindowManager >> isPopover [
 
@@ -345,6 +352,9 @@ ToPopupWindowManager >> popupEvent: anEvent [
 	one have to check if it is still in space"
 	anchorElement isAttachedToSceneGraph ifFalse: [ ^ self ].
 	self createNewWindowOnEvent: anEvent.
+	self isCurrentWindowEmpty ifTrue: [
+		currentWindow := nil.
+		^ self ].
 	currentWindow popupEvent: anEvent.
 	anEvent ifNotNil: [ :evt | evt consume ]
 ]

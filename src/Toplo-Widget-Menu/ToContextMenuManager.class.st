@@ -33,6 +33,12 @@ ToContextMenuManager >> initialize [
 	self useSecondaryMouseButton
 ]
 
+{ #category : #'window handling' }
+ToContextMenuManager >> isCurrentWindowEmpty [
+
+	^ currentWindow items isEmpty
+]
+
 { #category : #'api - hooks' }
 ToContextMenuManager >> newOutsideEventFilter [
 

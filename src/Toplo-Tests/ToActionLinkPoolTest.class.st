@@ -18,6 +18,48 @@ ToActionLinkPoolTest >> setUp [
 ]
 
 { #category : #tests }
+ToActionLinkPoolTest >> testActionThatRunsItselfAgain [
+	"The run ends with the inner action. The outer one must neither fail nor prevent the next run."
+
+	| actionLink runs |
+	runs := 0.
+	actionLink := ToActionLink new.
+	actionPool registerActionLink: actionLink.
+	actionLink action: [
+		runs := runs + 1.
+		runs = 1 ifTrue: [ actionLink requestNextRun ] ].
+	actionLink requestNextRun.
+	self assert: runs equals: 2.
+	self assert: actionPool runCount equals: 1.
+	self assert: actionPool allActionsAreRunned.
+
+	actionLink requestNextRun.
+	self assert: actionPool runCount equals: 2.
+	self assert: actionPool allActionsAreRunned
+]
+
+{ #category : #tests }
+ToActionLinkPoolTest >> testActionThatRunsTwiceDuringARun [
+	"The run ends when each action has run, even if one of them ran several times."
+
+	| first second |
+	first := ToActionLink new.
+	second := ToActionLink new.
+	actionPool
+		registerActionLink: first;
+		registerActionLink: second.
+	first
+		requestNextRun;
+		requestNextRun.
+	self assert: actionPool runCount equals: 0.
+	self deny: actionPool allActionsAreRunned.
+
+	second requestNextRun.
+	self assert: actionPool runCount equals: 1.
+	self assert: actionPool allActionsAreRunned
+]
+
+{ #category : #tests }
 ToActionLinkPoolTest >> testAllActionsAreRunned [
 
 	| actionLink count |
@@ -72,6 +114,24 @@ ToActionLinkPoolTest >> testAllActionsAreRunned3 [
 	" one new run regarding actions because the actions contains only one actionLink  "
 	self assert: actionPool runCount equals: setRunCount + 1.
 	self assert: actionPool allActionsAreRunned
+]
+
+{ #category : #tests }
+ToActionLinkPoolTest >> testHolderIsToldOnceWhenAnActionRunsItselfAgain [
+
+	| holder actionLink events runs |
+	events := 0.
+	runs := 0.
+	holder := ToElement new.
+	holder addEventHandlerOn: ToActionPoolRunnedEvent do: [ events := events + 1 ].
+	actionPool holder: holder.
+	actionLink := ToActionLink new.
+	actionPool registerActionLink: actionLink.
+	actionLink action: [
+		runs := runs + 1.
+		runs = 1 ifTrue: [ actionLink requestNextRun ] ].
+	actionLink requestNextRun.
+	self assert: events equals: 1
 ]
 
 { #category : #tests }
@@ -137,6 +197,24 @@ ToActionLinkPoolTest >> testRegisterInRunnedAction [
 ]
 
 { #category : #tests }
+ToActionLinkPoolTest >> testReplaceAnActionWhileItRuns [
+
+	| actionLink replacement |
+	actionLink := ToActionLink new.
+	replacement := ToActionLink new.
+	actionPool registerActionLink: actionLink.
+	actionLink action: [
+		actionPool
+			unregisterActionLink: actionLink;
+			registerActionLink: replacement ].
+	actionLink requestNextRun.
+	self assert: actionPool allActionsAreRunned.
+
+	replacement requestNextRun.
+	self assert: actionPool allActionsAreRunned
+]
+
+{ #category : #tests }
 ToActionLinkPoolTest >> testUnregisterActionLink [
 
 	| actionLink s found beforeHandlerNb afterHandlerNb |
@@ -178,4 +256,24 @@ ToActionLinkPoolTest >> testUnregisterInRunnedAction [
 	self assert: actionPool allActionsAreRunned.
 
 
+]
+
+{ #category : #tests }
+ToActionLinkPoolTest >> testUnregisterTheLastRemainingActionEndsTheRun [
+
+	| holder first second events |
+	events := 0.
+	holder := ToElement new.
+	holder addEventHandlerOn: ToActionPoolRunnedEvent do: [ events := events + 1 ].
+	first := ToActionLink new.
+	second := ToActionLink new.
+	actionPool
+		holder: holder;
+		registerActionLink: first;
+		registerActionLink: second.
+	first requestNextRun.
+	self assert: events equals: 0.
+
+	actionPool unregisterActionLink: second.
+	self assert: events equals: 1
 ]

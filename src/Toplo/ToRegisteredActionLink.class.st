@@ -3,8 +3,7 @@ Class {
 	#superclass : #Object,
 	#instVars : [
 		'actionLink',
-		'handlers',
-		'nextRunCount'
+		'handlers'
 	],
 	#category : #'Toplo-Core-WidgetLink'
 }
@@ -22,29 +21,12 @@ ToRegisteredActionLink >> initialize [
 	handlers := OrderedCollection new
 ]
 
-{ #category : #accessing }
-ToRegisteredActionLink >> nextRunCount [
-
-	^ nextRunCount
-]
-
-{ #category : #accessing }
-ToRegisteredActionLink >> nextRunCount: anInteger [
-
-	nextRunCount := anInteger
-]
-
 { #category : #'registering / unregistering' }
 ToRegisteredActionLink >> registerActionLink: anActionLink inPool: anActionLinkPool [
 
 	actionLink := anActionLink.
-	nextRunCount := actionLink runCount + 1.
-	handlers add: (anActionLink
-		           addEventHandlerOn: ToActionRunnedEvent
-		           do: [ :evt | evt sendTo: anActionLinkPool ]).
-	handlers add: (anActionLink
-		           addEventHandlerOn: ToActionRunRequest
-		           do: [ :evt | evt sendTo: anActionLinkPool ])
+	handlers add: (anActionLink addEventHandlerOn: ToActionRunnedEvent do: [ :evt | evt sendTo: anActionLinkPool ]).
+	handlers add: (anActionLink addEventHandlerOn: ToActionRunRequest do: [ :evt | evt sendTo: anActionLinkPool ])
 ]
 
 { #category : #'registering / unregistering' }

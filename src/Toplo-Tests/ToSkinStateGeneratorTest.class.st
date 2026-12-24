@@ -96,6 +96,18 @@ ToSkinStateGeneratorTest >> testGenerateHoveredStateFromEvent [
 ]
 
 { #category : #tests }
+ToSkinStateGeneratorTest >> testMouseDownOnAnElementThatAnotherHandlerRemoved [
+	"The handlers of an element run in any order, so the one that removes the element can be the first"
+
+	| element |
+	element := self newElementInSpace.
+	space deferAndSettle: [ element removeFromParent ].
+	element installedSkinStateGenerator mouseDownEvent: (BlMouseDownEvent primary
+		 target: element;
+		 yourself)
+]
+
+{ #category : #tests }
 ToSkinStateGeneratorTest >> testOnInstalledIn [
 
 	| e h |

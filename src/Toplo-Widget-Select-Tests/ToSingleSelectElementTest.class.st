@@ -239,6 +239,21 @@ ToSingleSelectElementTest >> testRemoveAll [
 ]
 
 { #category : #tests }
+ToSingleSelectElementTest >> testSelectIsAsHighAsAButton [
+
+	| select button |
+	select := ToSingleSelectElement new.
+	select popupDataAccessor addAll: #( 'One' 'Two' ).
+	button := ToButton labelText: 'Button'.
+	space deferAndSettle: [
+		select selecter selectIndex: 1.
+		space root
+			addChild: select;
+			addChild: button ].
+	self assert: select height equals: button height
+]
+
+{ #category : #tests }
 ToSingleSelectElementTest >> testWithStructuredData [
 
 	| cb d idx selectedData |

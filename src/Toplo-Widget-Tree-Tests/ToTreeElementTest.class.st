@@ -7,6 +7,17 @@ Class {
 	#category : #'Toplo-Widget-Tree-Tests-Core'
 }
 
+{ #category : #helpers }
+ToTreeElementTest >> clickOnArrowAtPosition: anInteger [
+
+	tree allChildrenBreadthFirstDo: [ :each |
+		((each isKindOf: ToTreeNodeContainer) and: [ each holder position = anInteger ]) ifTrue: [
+			each arrowButton eventSimulator click.
+			space settle.
+			^ self ] ].
+	self fail: 'There is no node at this position'
+]
+
 { #category : #running }
 ToTreeElementTest >> setUp [
 
@@ -18,6 +29,43 @@ ToTreeElementTest >> setUp [
 	space deferAndSettle: [
 		tree dataAccessor addAll: { #AAA. #BBB. #CCC }.
 		space root addChild: tree ]
+]
+
+{ #category : #'expanding-collapsing tests' }
+ToTreeElementTest >> testClickOnArrowDoesNotSelectWhenTheClicksDoNotSelect [
+
+	space deferAndSettle: [
+		tree extent: 200 @ 200.
+		tree primarySelectionMode selectOnClick: false.
+		tree primarySelectionMode selectOnPressed: false ].
+	self clickOnArrowAtPosition: 2.
+	self assert: tree dataSource second isExpanded.
+	self assertEmpty: tree selecter selectedIndexes
+]
+
+{ #category : #'expanding-collapsing tests' }
+ToTreeElementTest >> testClickOnArrowOfAnExpandedNodeSelectsTheLine [
+	"Not a second click in the previous test, because the simulator makes it a double click."
+
+	space deferAndSettle: [
+		tree extent: 200 @ 200.
+		tree dataSource second expand.
+		tree selecter selectIndex: 3 ].
+	self clickOnArrowAtPosition: 2.
+	self deny: tree dataSource second isExpanded.
+	self assert: tree selecter selectedIndexes equals: { 2 }
+]
+
+{ #category : #'expanding-collapsing tests' }
+ToTreeElementTest >> testClickOnArrowSelectsTheLine [
+
+	space deferAndSettle: [
+		tree extent: 200 @ 200.
+		tree selecter selectIndex: 3 ].
+	self clickOnArrowAtPosition: 2.
+	self assert: tree dataSource second isExpanded.
+	self assert: tree selecter selectedIndexes equals: { 2 }.
+	self assert: tree hasFocus
 ]
 
 { #category : #'expanding-collapsing tests' }

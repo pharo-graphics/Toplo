@@ -85,6 +85,17 @@ ToLabelTest >> testSkinUpdatedAfterTextChanged [
 ]
 
 { #category : #tests }
+ToLabelTest >> testSkinUsesTheFontNameToken [
+
+	| label |
+	label := ToLabel text: 'Code'.
+	label addTokenNamed: #'font-name' withValue: AeFontManager defaultCodeFontFamilyName.
+	space deferAndSettle: [ space root addChild: label ].
+
+	self assertCollection: (label text attributesAt: 1) includesAll: { (BlFontFamilyDefaultAttribute named: AeFontManager defaultCodeFontFamilyName) }
+]
+
+{ #category : #tests }
 ToLabelTest >> testText [
 
 	| label |

@@ -377,122 +377,92 @@ ToBeeTheme >> declareLabelRules [
 	" label  rules"
 
 	self select: ToLabel asTypeSelector style: [
-		self
-			write: (self property: #'text-attributes-with-builder')
-			with: [ :e |
-				e textAttributesBuilder
-					weight: (e valueOfTokenNamed: #'font-weight-strong');
-					defaultFontSize: (e valueOfTokenNamed: #'font-size');
-					lineSpacing: (e valueOfTokenNamed: #'line-height');
-					yourself ].
+		self write: (self property: #'text-attributes-with-builder') with: [ :e |
+			e textAttributesBuilder
+				weight: (e valueOfTokenNamed: #'font-weight-strong');
+				defaultFontName: (e valueOfTokenNamed: #'font-name');
+				defaultFontSize: (e valueOfTokenNamed: #'font-size');
+				lineSpacing: (e valueOfTokenNamed: #'line-height');
+				yourself ].
 
-		self
-			when: ToDisabledSkinEvent
-			write: (self property: #'text-attributes-with-builder')
-			with: [ :e |
-				e textAttributesBuilder foreground:
-					(e valueOfTokenNamed: #'color-text-disabled') ].
+		self when: ToDisabledSkinEvent write: (self property: #'text-attributes-with-builder') with: [ :e | e textAttributesBuilder foreground: (e valueOfTokenNamed: #'color-text-disabled') ].
 
 		self select: #H1 asStampSelector style: [
-			self
-				supplement: (self property: #'text-attributes-with-builder')
-				with: [ :e |
-					e textAttributesBuilder
-						defaultFontSize: (e valueOfTokenNamed: #'font-size-H1');
-						lineSpacing: (e valueOfTokenNamed: #'line-height-H1');
-						yourself ] ].
+			self supplement: (self property: #'text-attributes-with-builder') with: [ :e |
+				e textAttributesBuilder
+					defaultFontSize: (e valueOfTokenNamed: #'font-size-H1');
+					lineSpacing: (e valueOfTokenNamed: #'line-height-H1');
+					yourself ] ].
 
 		self select: #H2 asStampSelector style: [
-			self
-				supplement: (self property: #'text-attributes-with-builder')
-				with: [ :e |
-					e textAttributesBuilder
-						defaultFontSize: (e valueOfTokenNamed: #'font-size-H2');
-						lineSpacing: (e valueOfTokenNamed: #'line-height-H2');
-						yourself ] ].
+			self supplement: (self property: #'text-attributes-with-builder') with: [ :e |
+				e textAttributesBuilder
+					defaultFontSize: (e valueOfTokenNamed: #'font-size-H2');
+					lineSpacing: (e valueOfTokenNamed: #'line-height-H2');
+					yourself ] ].
 
 		self select: #H3 asStampSelector style: [
-			self
-				supplement: (self property: #'text-attributes-with-builder')
-				with: [ :e |
-					e textAttributesBuilder
-						defaultFontSize: (e valueOfTokenNamed: #'font-size-H3');
-						lineSpacing: (e valueOfTokenNamed: #'line-height-H3');
-						yourself ] ].
+			self supplement: (self property: #'text-attributes-with-builder') with: [ :e |
+				e textAttributesBuilder
+					defaultFontSize: (e valueOfTokenNamed: #'font-size-H3');
+					lineSpacing: (e valueOfTokenNamed: #'line-height-H3');
+					yourself ] ].
 
 		self select: #H4 asStampSelector style: [
-			self
-				supplement: (self property: #'text-attributes-with-builder')
-				with: [ :e |
-					e textAttributesBuilder
-						defaultFontSize: (e valueOfTokenNamed: #'font-size-H4');
-						lineSpacing: (e valueOfTokenNamed: #'line-height-H4');
-						yourself ] ].
+			self supplement: (self property: #'text-attributes-with-builder') with: [ :e |
+				e textAttributesBuilder
+					defaultFontSize: (e valueOfTokenNamed: #'font-size-H4');
+					lineSpacing: (e valueOfTokenNamed: #'line-height-H4');
+					yourself ] ].
 
 		self select: #H5 asStampSelector style: [
-			self
-				supplement: (self property: #'text-attributes-with-builder')
-				with: [ :e |
-					e textAttributesBuilder
-						defaultFontSize: (e valueOfTokenNamed: #'font-size-H5');
-						lineSpacing: (e valueOfTokenNamed: #'line-height-H5');
-						yourself ] ].
+			self supplement: (self property: #'text-attributes-with-builder') with: [ :e |
+				e textAttributesBuilder
+					defaultFontSize: (e valueOfTokenNamed: #'font-size-H5');
+					lineSpacing: (e valueOfTokenNamed: #'line-height-H5');
+					yourself ] ].
 
 		self select: #default asStampSelector style: [
-			self
-				supplement: (self property: #'text-attributes-with-builder')
-				with: [ :e |
-					e textAttributesBuilder
-						foreground: (e valueOfTokenNamed: #'color-text');
-						yourself ] ].
+			self supplement: (self property: #'text-attributes-with-builder') with: [ :e |
+				e textAttributesBuilder
+					foreground: (e valueOfTokenNamed: #'color-text');
+					yourself ] ].
 
 		self select: #danger asStampSelector style: [
-			self
-				supplement: (self property: #'text-attributes-with-builder')
-				with: [ :e |
-					e textAttributesBuilder
-						foreground: (e valueOfTokenNamed: #'color-error');
-						yourself ] ].
+			self supplement: (self property: #'text-attributes-with-builder') with: [ :e |
+				e textAttributesBuilder
+					foreground: (e valueOfTokenNamed: #'color-error');
+					yourself ] ].
 
 		self select: #link asStampSelector style: [
-			self
-				supplement: (self property: #'text-attributes-with-builder')
-				with: [ :e |
-					e textAttributesBuilder
-						foreground: (e valueOfTokenNamed: #'color-link');
-						yourself ] ].
+			self supplement: (self property: #'text-attributes-with-builder') with: [ :e |
+				e textAttributesBuilder
+					foreground: (e valueOfTokenNamed: #'color-link');
+					yourself ] ].
 
 		self select: #primary asStampSelector style: [
-			self
-				supplement: (self property: #'text-attributes-with-builder')
-				with: [ :e |
-					e textAttributesBuilder
-						foreground: (e valueOfTokenNamed: #'color-text-light-solid');
-						yourself ] ].
+			self supplement: (self property: #'text-attributes-with-builder') with: [ :e |
+				e textAttributesBuilder
+					foreground: (e valueOfTokenNamed: #'color-text-light-solid');
+					yourself ] ].
 
 		self select: #secondary asStampSelector style: [
-			self
-				supplement: (self property: #'text-attributes-with-builder')
-				with: [ :e |
-					e textAttributesBuilder
-						foreground: (e valueOfTokenNamed: #'color-text-secondary');
-						yourself ] ].
+			self supplement: (self property: #'text-attributes-with-builder') with: [ :e |
+				e textAttributesBuilder
+					foreground: (e valueOfTokenNamed: #'color-text-secondary');
+					yourself ] ].
 
 		self select: #success asStampSelector style: [
-			self
-				supplement: (self property: #'text-attributes-with-builder')
-				with: [ :e |
-					e textAttributesBuilder
-						foreground: (e valueOfTokenNamed: #'color-success');
-						yourself ] ].
+			self supplement: (self property: #'text-attributes-with-builder') with: [ :e |
+				e textAttributesBuilder
+					foreground: (e valueOfTokenNamed: #'color-success');
+					yourself ] ].
 
 		self select: #warning asStampSelector style: [
-			self
-				supplement: (self property: #'text-attributes-with-builder')
-				with: [ :e |
-					e textAttributesBuilder
-						foreground: (e valueOfTokenNamed: #'color-warning');
-						yourself ] ] ]
+			self supplement: (self property: #'text-attributes-with-builder') with: [ :e |
+				e textAttributesBuilder
+					foreground: (e valueOfTokenNamed: #'color-warning');
+					yourself ] ] ]
 ]
 
 { #category : #'rules declaring - button - private' }

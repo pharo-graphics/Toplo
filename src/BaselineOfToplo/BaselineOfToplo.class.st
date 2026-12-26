@@ -58,10 +58,9 @@ BaselineOfToplo >> registerColoredThemePackages: spec [
 				   #'Toplo-Widget-Select' #'Toplo-Widget-Table'
 				   #'Toplo-Widget-Tree' ) ].
 
-	spec package: #'Toplo-Theme-Colored-Tests' with: [
-			spec requires:
-				#( #'Toplo-Theme-Colored' #'Toplo-Theme-Iris'
-				   #'Toplo-Theme-Pastels' ) ].
+	spec
+	package: #'Toplo-Theme-Colored-Tests'
+	with: [ spec requires: #( #'Toplo-Tests' #'Toplo-Theme-Colored' #'Toplo-Theme-Iris' #'Toplo-Theme-Pastels' ) ].
 
 	spec
 		package: #'Toplo-Theme-Iris'
@@ -142,9 +141,7 @@ BaselineOfToplo >> registerPackages: spec [
 		package: #'Toplo-Widget-Image'
 		with: [ spec requires: #( #Toplo #'Toplo-Theme' ) ].
 
-	spec
-		package: #'Toplo-Widget-Image-Tests'
-		with: [ spec requires: #( #Toplo #'Toplo-Widget-Image' ) ].
+	spec package: #'Toplo-Widget-Image-Tests' with: [ spec requires: #( #'Toplo-Tests' #'Toplo-Widget-Image' ) ].
 
 	spec package: #'Toplo-Widget-InnerWindow' with: [
 			spec requires:
@@ -245,9 +242,7 @@ BaselineOfToplo >> registerPackages: spec [
 		spec requires:
 			#( #Toplo #'Toplo-Widget-Button' #'Toplo-Widget-List' ) ].
 
-	spec
-		package: #'Toplo-Widget-TabPane-Tests'
-		with: [ spec requires: #( #Toplo #'Toplo-Widget-TabPane' ) ].
+	spec package: #'Toplo-Widget-TabPane-Tests' with: [ spec requires: #( #'Toplo-Tests' #'Toplo-Widget-TabPane' ) ].
 
 	spec
 		package: #'Toplo-Widget-Tree'

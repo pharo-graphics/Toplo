@@ -1,3 +1,12 @@
+"
+I am a badge showing a short text, given with `labelText:`. My tooltip shows the same text. See `ToBaseBadge` for the rest.
+
+## Examples
+
+```
+ToBaseBadge exampleBadges
+```
+"
 Class {
 	#name : #ToLabelledBadge,
 	#superclass : #ToBadge,
@@ -6,6 +15,15 @@ Class {
 	],
 	#category : #'Toplo-Widget-Float'
 }
+
+{ #category : #instances }
+ToLabelledBadge class >> instanceDefault [
+
+	<sampleInstance>
+	^ self new
+		  labelText: 'new';
+		  yourself
+]
 
 { #category : #initialization }
 ToLabelledBadge >> initialize [

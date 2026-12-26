@@ -116,9 +116,7 @@ BaselineOfToplo >> registerPackages: spec [
 		package: #'Toplo-Widget-Float'
 		with: [ spec requires: #( #Toplo ) ].
 
-	spec
-		package: #'Toplo-Widget-Float-Tests'
-		with: [ spec requires: #( #Toplo ) ].
+	spec package: #'Toplo-Widget-Float-Tests' with: [ spec requires: #( #'Toplo-Tests' #'Toplo-Widget-Float' ) ].
 
 	spec
 		package: #'Toplo-Widget-Button-Tests'

@@ -1,3 +1,12 @@
+"
+I place an element at the middle of the right edge of its reference. `ToAnchoredElement>>atRight` creates me. See `ToAnchoredPlacement` for the rest.
+
+## Examples
+
+```
+ToAnchoredPlacement examplePlacements
+```
+"
 Class {
 	#name : #ToAnchoredAtRight,
 	#superclass : #ToAnchoredPlacement,

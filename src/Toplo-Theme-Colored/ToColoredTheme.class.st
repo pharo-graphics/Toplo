@@ -301,6 +301,13 @@ ToColoredTheme class >> primaryColor [
 ]
 
 { #category : #colors }
+ToColoredTheme class >> progressColor [
+	"The part already done of the progress bars and circles, and the button of the sliders."
+
+	^ self inkColor
+]
+
+{ #category : #colors }
 ToColoredTheme class >> scrollbarThumbColor [
 
 	^ self accentColor alphaMixed: 0.6 with: self inkColor
@@ -415,6 +422,7 @@ ToColoredTheme class >> surfaceTokens [
 		  (#'color-bg-container' -> self secondaryColor).
 		  "Translucent, because the progress bars and circles draw it over the part already done."
 		  (#'color-bg-container-disabled' -> (self textColor alpha: 0.08)).
+		  (#'color-progress' -> self progressColor).
 		  (#'color-bg-text-field' -> self fieldColor).
 		  (#'color-bg-tooltip' -> self tooltipColor).
 		  (#'color-bg-text-active' -> (self shade: 0.15)).

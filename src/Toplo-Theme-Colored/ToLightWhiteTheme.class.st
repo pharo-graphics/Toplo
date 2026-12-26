@@ -25,6 +25,13 @@ ToLightWhiteTheme class >> borderColor [
 	^ self shade: 0.35
 ]
 
+{ #category : #colors }
+ToLightWhiteTheme class >> circularMenuColor [
+	"A light blue, because the widgets are as white as the page. It is paler than the accent color, which is the one of the sector under the mouse."
+
+	^ self accentColor alphaMixed: 0.4 with: Color white
+]
+
 { #category : #accessing }
 ToLightWhiteTheme class >> label [
 
@@ -42,4 +49,11 @@ ToLightWhiteTheme class >> outlineColor [
 ToLightWhiteTheme class >> palette [
 
 	^ #( primary 'ffffff' accent '80bfff' softAccent 'e1e8f0' hover 'c9d6e6' tooltip 'ffffd0' ink '0a3d7a' )
+]
+
+{ #category : #colors }
+ToLightWhiteTheme class >> progressColor [
+	"The blue of the selected items, lighter than the ink color."
+
+	^ self accentColor
 ]

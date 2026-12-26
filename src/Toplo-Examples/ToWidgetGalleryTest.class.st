@@ -155,6 +155,20 @@ ToWidgetGalleryTest >> testShowPageBuildsItsWidgets [
 ]
 
 { #category : #tests }
+ToWidgetGalleryTest >> testThemeChooserHasAScrollbar [
+	"There are more themes than visible rows, so without a scrollbar the last themes seem to be missing."
+
+	| scrollbars |
+	gallery themeSelect eventSimulator click.
+	space settle.
+	self assert: gallery themeSelect popupListElement isAttachedToSceneGraph.
+	scrollbars := OrderedCollection new.
+	gallery themeSelect popupListElement allChildrenBreadthFirstDo: [ :each |
+		(each isKindOf: ToScrollbarElement) ifTrue: [ scrollbars add: each ] ].
+	self assert: (scrollbars anySatisfy: [ :each | each isVisible and: [ each height > 0 ] ])
+]
+
+{ #category : #tests }
 ToWidgetGalleryTest >> testThemeClassInstallsTheThemeInTheSpace [
 
 	space deferAndSettle: [ gallery themeClass: ToBeeDarkTheme ].

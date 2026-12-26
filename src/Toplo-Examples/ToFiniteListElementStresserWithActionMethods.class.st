@@ -165,15 +165,11 @@ ToFiniteListElementStresserWithActionMethods >> actionShiftSelectionFromIn: aLis
 ToFiniteListElementStresserWithActionMethods >> processBlock [
 
 	^ [
-		  | startTime endTime |
-		  startTime := DateAndTime now.
 		  round := 0.
 		  self maxRound timesRepeat: [
 				  round := round + 1.
 				  self selectActionsToRun shuffled do: [ :act |
-					  list deferOrValue: [ self perform: act with: list ] ] ].
-		  endTime := DateAndTime now.
-		  (endTime - startTime) asDuration traceCr ]
+					  list deferOrValue: [ self perform: act with: list ] ] ] ]
 ]
 
 { #category : #running }

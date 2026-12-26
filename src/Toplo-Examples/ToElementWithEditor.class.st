@@ -28,8 +28,6 @@ ToElementWithEditor >> beforeEditorOpened: anEditor fromManager: aManager [
 		all;
 		apply.
 
-	" flash if save requested with no text change "
-	anEditor whenFlashRequestedDo: [ :event | event traceCr ].
 	anEditor whenSaveRequestedDo: [ :event |
 		event unacceptedEdits
 			ifTrue: [
@@ -38,19 +36,13 @@ ToElementWithEditor >> beforeEditorOpened: anEditor fromManager: aManager [
 					            source: event currentTarget text asString;
 					            failBlock: [ :err | ^ nil ];
 					            evaluate.
-				newColor ifNotNil: [ event accepted: true ] ]
-			ifFalse: [ 'No text change' traceCr ] ].
-	" hide edit feedback when save is accepted or cancelled "
+				newColor ifNotNil: [ event accepted: true ] ] ].
 	anEditor whenSaveAcceptedDo: [ :event |
 		| newColor |
-		event traceCr.
 		newColor := OpalCompiler new
 			            source: event currentTarget text asString;
 			            evaluate.
-		self background: newColor ].
-	anEditor whenCancelRequestedDo: [ :event | event traceCr ].
-	" show edit feedback when text is edited "
-	anEditor whenTextEditedDo: [ :event | event traceCr ]
+		self background: newColor ]
 ]
 
 { #category : #'t - element with content editor' }

@@ -293,8 +293,7 @@ ToListElementStresser >> initialize [
 			                              min: self maxTab.
 		                       (self tabsPanel items at: idx) check.
 		                       1 seconds wait].
-	                       endTime := DateAndTime now.
-	                       (endTime - startTime) asDuration traceCr ]
+	                       endTime := DateAndTime now ]
 		                       newProcess.
 
 	tabSelectionProcess name: self class name.

@@ -147,9 +147,6 @@ ToExMiniBrowser >> newPackagePane [
 							 text: dataItem name;
 							 yourself) ].
 	packages
-		addEventHandlerOn: ToListStrongSelectionEvent
-		do: [ :event | event traceCr ].
-	packages
 		addEventHandlerOn: ToListPrimarySelectionChangedEvent
 		do: [ :event | self packageSelectionChangedEvent: event ].
 	packages dataAccessor addAll:

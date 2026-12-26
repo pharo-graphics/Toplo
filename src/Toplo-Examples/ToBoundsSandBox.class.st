@@ -7,21 +7,7 @@ Class {
 { #category : #accessing }
 ToBoundsSandBox class >> exampleWithSandBox [
 
-	| main child1 child2 childchild11 childchild12 childchild21 childchild22 |
-	main := self sandBox.
-	child1 := main childWithId: #child1.
-	child2 := main childWithId: #child2.
-	childchild11 := main childWithId: #childchild11.
-	childchild12 := main childWithId: #childchild12.
-	childchild21 := main childWithId: #childchild21.
-	childchild22 := main childWithId: #childchild22.
-
-	main whenLayoutedDoOnce: [
-			childchild22 bounds traceCr.
-			childchild22 bounds traceCr.
-			(childchild22 bounds inSpace inChild: child2) traceCr ].
-
-	main openInSpace
+	self sandBox openInSpace
 ]
 
 { #category : #accessing }

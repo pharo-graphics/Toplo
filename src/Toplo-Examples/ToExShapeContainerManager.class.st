@@ -89,7 +89,6 @@ ToExShapeContainerManager >> startRemoveProcess [
 	process := [
 	           [ shapeContainer shapes isEmpty ] whileTrue: [
 		           Delay forMilliseconds: 300 ].
-	           'Remove process started' traceCr.
 	           [ shapeContainer shapes size < 2 ] whileFalse: [
 		           | indexes |
 		           indexes := Array streamContents: [ :stream |
@@ -102,8 +101,7 @@ ToExShapeContainerManager >> startRemoveProcess [
 		           self addCommand: (ToExShapeRemoveCommand new
 				            indexes: indexes;
 				            yourself).
-		           (Delay forMilliseconds: 50) wait ].
-	           'Remove process finished' traceCr] newProcess.
+		           (Delay forMilliseconds: 50) wait ] ] newProcess.
 	self startProcess: process
 ]
 
@@ -114,13 +112,11 @@ ToExShapeContainerManager >> startShuffleProcess [
 	process := [
 	           | round |
 	           round := 0.
-	           'Shuffle process started' traceCr.
 	           [ round < 100 and: [ shapeContainer shapes size > 2 ] ]
 		           whileTrue: [
 			           round := round + 1.
 			           self addCommand: ToExShapeShuffleCommand new.
-			           (Delay forMilliseconds: 300) wait ].
-	           'Shuffle process finished' traceCr] newProcess.
+			           (Delay forMilliseconds: 300) wait ] ] newProcess.
 	self startProcess: process
 ]
 
@@ -131,7 +127,6 @@ ToExShapeContainerManager >> startSortProcess [
 	process := [
 	           | round |
 	           round := 0.
-	           'Sort process started' traceCr.
 	           [ round < 200 and: [ shapeContainer shapes size > 2 ] ]
 		           whileTrue: [
 			           round := round + 1.
@@ -143,8 +138,7 @@ ToExShapeContainerManager >> startSortProcess [
 				           commandApplicationStrategy sortBlock: [ :a :b |
 					           a num < b num ] ].
 			           (Delay forMilliseconds: 100) wait ].
-	           commandApplicationStrategy sortBlock: nil.
-	           'Sort process finished' traceCr ] newProcess.
+	           commandApplicationStrategy sortBlock: nil ] newProcess.
 	self startProcess: process
 ]
 

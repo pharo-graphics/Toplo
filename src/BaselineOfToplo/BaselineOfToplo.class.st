@@ -55,7 +55,8 @@ BaselineOfToplo >> registerColoredThemePackages: spec [
 				   #'Toplo-Widget-Album' #'Toplo-Widget-Button'
 				   #'Toplo-Widget-Circular' #'Toplo-Widget-InnerWindow'
 				   #'Toplo-Widget-List' #'Toplo-Widget-Menu'
-				   #'Toplo-Widget-Select' #'Toplo-Widget-Table'
+				   #'Toplo-Widget-ProgressBar' #'Toplo-Widget-Select'
+				   #'Toplo-Widget-Slider' #'Toplo-Widget-Table'
 				   #'Toplo-Widget-Tree' ) ].
 
 	spec package: #'Toplo-Theme-Colored-Tests' with: [

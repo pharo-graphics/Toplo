@@ -21,7 +21,7 @@ ToExPicsumLoader >> loadImages [
 
 	| allImagesData |
 	allImagesData := (STONJSON fromString:
-		                  'https://picsum.photos/list' asUrl
+		                  'https://picsum.photos/list' asZnUrl
 			                  retrieveContents).
 	loaded := Array new: allImagesData size.
 
@@ -35,7 +35,7 @@ ToExPicsumLoader >> loadImages [
 						          (byteArray := [
 							                        | url |
 							                        url := ('https://unsplash.it/100/100/?image='
-							                                , idx asString) asUrl.
+							                                , idx asString) asZnUrl.
 							                        url retrieveContents ]
 							                        on: Error
 							                        do: [ ]) isNil and: [ timesRetry < 5 ] ]

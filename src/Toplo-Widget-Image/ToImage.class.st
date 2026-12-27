@@ -230,7 +230,7 @@ ToImage >> fromUrl: anUrl [
 	          | timesRetry contents |
 	          timesRetry := 0.
 	          [
-	          (contents := [ anUrl asUrl retrieveContents ]
+	          (contents := [ anUrl asZnUrl retrieveContents ]
 		                       on: Error
 		                       do: [  ]) isNil and: [ timesRetry < 5 ] ]
 		          whileTrue: [ timesRetry := timesRetry + 1 ].

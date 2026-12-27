@@ -4273,7 +4273,7 @@ ToSandBox class >> example_PicsumPhotosGallery [
 	[
 	| allImagesData |
 	allImagesData := (STONJSON fromString:
-		                  'https://picsum.photos/list' asUrl
+		                  'https://picsum.photos/list' asZnUrl
 			                  retrieveContents) collect: [ :aDictionary |
 		                 ToExPicsumImageData fromDictionary:
 			                 aDictionary ].
@@ -6637,16 +6637,15 @@ ToSandBox class >> example_checkableListElement [
 
 { #category : #button }
 ToSandBox class >> example_clickAction [
+	"The same action is run by a click, and by code when the mouse enters the element."
 
 	| pane e action |
 	pane := ToPane vertical.
 	e := ToElement new.
 	e extent: 50 @ 50.
 	e background: Color blue.
-	action := e clickAction: [ :evt | evt traceCr ].
-	e addEventHandlerOn: BlClickEvent do: [ :event |
-			action run.
-			action runWithEvent: event ].
+	action := e newClickAction: [ :evt | e background: Color random ].
+	e addEventHandlerOn: BlMouseEnterEvent do: [ :event | action requestNextRunWithEvent: event ].
 	pane addChild: e.
 	pane openInSpace
 ]

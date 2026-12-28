@@ -11,7 +11,7 @@ ToColoredTheme exampleHeadings
 
 - A theme has three main colors. The primary one covers most of a window (around 60%), the secondary one the widgets (around 30%), and the accent the parts to notice (10 to 20%). These shares are a guide, not a rule: what matters is where each color is used.
 - Primary (`primaryColor`): the page, the panes and the ghost accordions.
-- Secondary (`secondaryColor`): the body of the lists, trees, tables, accordions, inner windows, text fields and circular menus, the checkboxes and the selects.
+- Secondary (`secondaryColor`): the body of the lists, trees, tables, accordions, inner windows, text fields and circular menus, and the selects.
 - Accent (`accentColor`): the selected items, the checked toggle buttons (so the selected segment of a segmented list), the switches that are on, and the sector of a circular menu under the mouse. `selectionBorderColor`, another shade of it, draws the border of the selected items and of the focused lists.
 - Soft accent (`softAccentColor`): the headers of the accordions and tables, and the selections without the focus.
 - Control (`controlColor`): the buttons, the title bars and the segmented lists. It is the soft accent unless a theme chooses another color.

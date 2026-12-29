@@ -7,6 +7,13 @@ Trait {
 }
 
 { #category : #testing }
+TToLabelInnerElement >> isEllipsized [
+	"Only mono-line labels can be ellipsized."
+
+	^ false
+]
+
+{ #category : #testing }
 TToLabelInnerElement >> isWrap [
 	"Only multi-line labels can wrap."
 

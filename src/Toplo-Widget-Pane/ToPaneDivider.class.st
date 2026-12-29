@@ -12,7 +12,7 @@ ToPaneDivider exampleDefault
 ## Design Rationale
 
 - I follow my elements instead of keeping a size of my own: after each layout I center myself in the gap between them, so resizing the window, or changing the orientation or direction of the pane, keeps me in place.
-- Elements that match their parent keep their size as a weight, recomputed as the fraction of the pane they occupy, so the proportions stay when the pane is resized. Other elements get an explicit width or height.
+- Elements that match their parent keep their size as a weight. Only a drag changes it, so the proportions stay when the pane is resized, and an element that was hidden comes back with its size. Other elements get an explicit width or height.
 - Dragging with Shift resizes only the first element, and gives both elements an explicit size instead of a weight.
 
 ## Usage
@@ -23,18 +23,19 @@ ToPaneDivider exampleDefault
 
 ## Implementation Notes
 
-- `onMeasure:` writes the weights of my two elements each time I am measured, from their measured sizes. A weight set on an element between two measures is therefore only a starting point.
+- `weightPerPixel` turns the size that a drag gives to an element into a weight that agrees with the ones of the other elements of the pane.
 
 ## Invariants and Assumptions
 
-- My two elements are children of the same pane as me, and stay so as long as I am there.
+- My two elements are children of the same pane as me, and stay so as long as I am there. When `ToPane>>replaceChild:with:` replaces one of them, its replacement becomes mine.
 "
 Class {
 	#name : #ToPaneDivider,
 	#superclass : #ToDivider,
 	#instVars : [
 		'firstResizedElement',
-		'secondResizedElement'
+		'secondResizedElement',
+		'resizingHandler'
 	],
 	#category : #'Toplo-Widget-Pane-Core'
 }
@@ -123,14 +124,16 @@ ToPaneDivider >> bottomResizedElement [
 
 { #category : #layout }
 ToPaneDivider >> canApplyLayoutOnPanes [
+	"An element that is being replaced has no parent. I keep my place until its replacement is there."
 
-	^ self hasParent and: [ self parent width isZero not ]
+	^ self hasParent and: [ self parent width isZero not and: [ self firstResizedElement hasParent and: [ self secondResizedElement hasParent ] ] ]
 ]
 
 { #category : #initialization }
-ToPaneDivider >> defaultEventHandler [ 
+ToPaneDivider >> defaultEventHandler [
+	"I keep it, because it has to listen to the elements that replace mine"
 
-	^ ToPaneDividerEventHandler new
+	^ resizingHandler := ToPaneDividerEventHandler new
 ]
 
 { #category : #accessing }
@@ -143,6 +146,13 @@ ToPaneDivider >> firstResizedElement [
 ToPaneDivider >> firstResizedElement: anElement [
 
 	firstResizedElement := anElement
+]
+
+{ #category : #testing }
+ToPaneDivider >> isWeighted: anElement [
+	"Answer whether my pane gives a size to this element in proportion to its weight."
+
+	^ self isVertical ifTrue: [ anElement isHMatchParent ] ifFalse: [ anElement isVMatchParent ]
 ]
 
 { #category : #layout }
@@ -182,32 +192,11 @@ ToPaneDivider >> leftResizedElement [
 		  ifFalse: [ self secondResizedElement ]
 ]
 
-{ #category : #layout }
-ToPaneDivider >> measureHorizontally [
+{ #category : #accessing }
+ToPaneDivider >> lengthOf: anElement [
+	"Answer the size that I change when I am dragged."
 
-	| w |
-		
-	w := self resizedElementWeightFromHeight:
-		     self firstResizedElement measuredHeight.
-	self firstResizedElement constraints linear weight: w.
-
-	w := self resizedElementWeightFromHeight:
-		     self secondResizedElement measuredHeight.
-	self secondResizedElement constraints linear weight: w
-]
-
-{ #category : #layout }
-ToPaneDivider >> measureVertically [
-
-	| w |
-
-	w := self resizedElementWeightFromWidth:
-		     self firstResizedElement measuredWidth.
-	self firstResizedElement constraints linear weight: w.
-
-	w := self resizedElementWeightFromWidth:
-		     self secondResizedElement measuredWidth.
-	self secondResizedElement constraints linear weight: w
+	^ self isVertical ifTrue: [ anElement width ] ifFalse: [ anElement height ]
 ]
 
 { #category : #layout }
@@ -223,27 +212,12 @@ ToPaneDivider >> onLayout: aBounds context: aBlElementBoundsUpdateContext [
 
 ]
 
-{ #category : #layout }
-ToPaneDivider >> onMeasure: anExtentMeasurementSpec [
-
-	super onMeasure: anExtentMeasurementSpec.
-	self canApplyLayoutOnPanes ifFalse: [ ^ self ].
-
-	self isHorizontal
-		ifTrue: [ self measureHorizontally ]
-		ifFalse: [ self measureVertically ]
-]
-
 { #category : #accessing }
-ToPaneDivider >> resizedElementWeightFromHeight: aWidth [
+ToPaneDivider >> replaceResizedElement: anElement with: anotherElement [
 
-	^ aWidth / self parent height
-]
-
-{ #category : #accessing }
-ToPaneDivider >> resizedElementWeightFromWidth: aWidth [
-
-	^ aWidth / self parent width
+	firstResizedElement == anElement ifTrue: [ firstResizedElement := anotherElement ].
+	secondResizedElement == anElement ifTrue: [ secondResizedElement := anotherElement ].
+	resizingHandler replaceResizedElement: anElement with: anotherElement
 ]
 
 { #category : #accessing }
@@ -279,4 +253,17 @@ ToPaneDivider >> weight: aFloat [
 
 	self constraints linear weight: aFloat.
 	self firstResizedElement constraints linear weight: aFloat.
+]
+
+{ #category : #accessing }
+ToPaneDivider >> weightPerPixel [
+	"The weighted elements of my pane share it in proportion to their weights, so a pixel has the same weight in all of them. With the weights that it gives, a drag resizes my two elements without any effect on the other ones."
+
+	| weightedElements length weight |
+	weightedElements := {
+		                    self firstResizedElement.
+		                    self secondResizedElement } select: [ :element | self isWeighted: element ].
+	length := weightedElements sumNumbers: [ :element | self lengthOf: element ].
+	weight := weightedElements sumNumbers: [ :element | element constraints linear weight ].
+	^ (length isZero or: [ weight isZero ]) ifTrue: [ 1 ] ifFalse: [ weight / length ]
 ]

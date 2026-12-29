@@ -40,7 +40,7 @@ ToStyleSheet class >> defaultWritablePropertyList [
 			   writer: [ :e :v |
 				   e label ifNotNil: [
 						   e label text attributes:
-								   { (BlTextForegroundAttribute paint: v) } ] ]).
+								   { (BlTextForegroundDefaultAttribute paint: v) } ] ]).
 
 		  "others"
 		  (ToPseudoProperty
@@ -60,7 +60,7 @@ ToStyleSheet class >> defaultWritablePropertyList [
 		  (ToPseudoProperty new
 			   name: #'label-text-foreground';
 			   writer: [ :e :v |
-				   e text attributes: { (BlTextForegroundAttribute paint: v) } ]).
+				   e text attributes: { (BlTextForegroundDefaultAttribute paint: v) } ]).
 
 		  (ToFeatureProperty new name: #innerImage).
 

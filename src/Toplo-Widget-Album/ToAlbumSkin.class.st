@@ -77,7 +77,7 @@ ToAlbumSkin >> installSkinEvent: anEvent [
 							defaultFontName: (e valueOfTokenNamed: #'font-name');
 							defaultFontSize: (e valueOfTokenNamed: #'font-size');
 							lineSpacing: (e valueOfTokenNamed: #'line-height');
-							foreground: (e valueOfTokenNamed: #'color-text') ].
+							defaultForeground: (e valueOfTokenNamed: #'color-text') ].
 
 			e geometry: (BlRoundedRectangleGeometry cornerRadius:
 					 (e valueOfTokenNamed: #'border-radius')).

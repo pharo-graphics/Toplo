@@ -118,10 +118,10 @@ ToSingleSelectHeaderElement >> installFakeDataView [
 
 { #category : #skin }
 ToSingleSelectHeaderElement >> installRawStyle [
+	"The skin of a select gives the vertical padding"
 
 	super installRawStyle.
-	self padding: (BlInsets all: 5)
-
+	self padding: (BlInsets horizontal: 5)
 ]
 
 { #category : #testing }

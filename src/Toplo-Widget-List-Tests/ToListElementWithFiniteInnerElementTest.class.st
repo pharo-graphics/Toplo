@@ -794,6 +794,22 @@ ToListElementWithFiniteInnerElementTest >> testRemoveAll [
 	self assert: l selectionModel selectedIndexes isEmpty
 ]
 
+{ #category : #'test - selection' }
+ToListElementWithFiniteInnerElementTest >> testSelectAfterReplacingTheItemsInTheSameFrame [
+
+	| list |
+	list := ToListElement finite.
+	list dataAccessor addAll: #( a b c ).
+	space deferAndSettle: [ space root addChild: list ].
+	space deferAndSettle: [ list selecter selectOnlyIndex: 1 ].
+	space deferAndSettle: [
+		list dataAccessor
+			removeAll;
+			addAll: #( b c ).
+		list selecter selectOnlyIndex: 1 ].
+	self assertCollection: list selecter selectedIndexes hasSameElements: #( 1 )
+]
+
 { #category : #'test selection - select next/previous' }
 ToListElementWithFiniteInnerElementTest >> testSelectAndScrollToNext [
 

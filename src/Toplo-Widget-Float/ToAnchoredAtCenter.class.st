@@ -1,3 +1,12 @@
+"
+I place an element at the center of its reference. `ToAnchoredElement>>atCenter` creates me. See `ToAnchoredPlacement` for the rest.
+
+## Examples
+
+```
+ToAnchoredPlacement examplePlacements
+```
+"
 Class {
 	#name : #ToAnchoredAtCenter,
 	#superclass : #ToAnchoredPlacement,

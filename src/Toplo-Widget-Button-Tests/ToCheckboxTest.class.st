@@ -4,6 +4,24 @@ Class {
 	#category : #'Toplo-Widget-Button-Tests-Checkable'
 }
 
+{ #category : #helpers }
+ToCheckboxTest >> assertHasNoBackgroundInAnyState: aCheckbox [
+	"Each block brings the check box to another state of its skin."
+
+	{
+		[ space root addChild: aCheckbox ].
+		[ aCheckbox eventSimulator mouseMoveInside ].
+		[ aCheckbox eventSimulator mouseDown ].
+		[ aCheckbox eventSimulator mouseUp ].
+		[ aCheckbox eventSimulator mouseMoveOutside ].
+		[ aCheckbox checked: false ].
+		[ aCheckbox disable ].
+		[ aCheckbox enable ] } do: [ :changeState |
+			changeState value.
+			space settle.
+			self assert: aCheckbox background isTransparent ]
+]
+
 { #category : #tests }
 ToCheckboxTest >> testCheckUncheckStates [
 
@@ -29,6 +47,12 @@ ToCheckboxTest >> testCheckedWhenDisabled [
 	checked := cb isChecked.
 	cb checked: checked not.
 	self assert: cb isChecked equals: checked
+]
+
+{ #category : #tests }
+ToCheckboxTest >> testHasNoBackground [
+
+	self assertHasNoBackgroundInAnyState: ToCheckbox new
 ]
 
 { #category : #tests }
@@ -65,6 +89,12 @@ ToCheckboxTest >> testLabel [
 		cb label: (ToLabel text: 'Checkbox') ].
 
 	self assert: cb label text asString equals: 'Checkbox'
+]
+
+{ #category : #tests }
+ToCheckboxTest >> testRadioButtonHasNoBackground [
+
+	self assertHasNoBackgroundInAnyState: ToRadioButton new
 ]
 
 { #category : #tests }

@@ -173,24 +173,6 @@ ToInfiniteElement >> offsetPositionRecordsForFilter: aStartPosition itemCount: a
 	self requestLayout
 ]
 
-{ #category : #'private - commands' }
-ToInfiniteElement >> offsetPositionRecordsForInsert: aStartPosition itemCount: anItemCount [
-
-	super offsetPositionRecordsForInsert: aStartPosition itemCount: anItemCount.
-	listElement selecter
-		shiftSelection: anItemCount
-		from: aStartPosition
-]
-
-{ #category : #'private - commands' }
-ToInfiniteElement >> offsetPositionRecordsForRemove: aPositionStart itemCount: anItemCount [
-
-	super offsetPositionRecordsForRemove: aPositionStart itemCount: anItemCount.
-	listElement selecter
-		shiftSelection: anItemCount negated
-		from: aPositionStart
-]
-
 { #category : #'t - inner list element - requirements' }
 ToInfiniteElement >> partlyVisibleNodesDo: aBlock [
 

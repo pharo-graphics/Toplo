@@ -1,3 +1,31 @@
+"
+I am an element placed over another one, my reference element, without taking part in its layout: a float (`ToBaseFloatElement`) or a badge (`ToBaseBadge`). I am abstract. My placement says to which point of the reference element I am aligned, and my offset how far from it I am.
+
+## Examples
+
+```
+ToFloatElement exampleFloat.
+ToBaseBadge exampleBadges
+```
+
+## Design Rationale
+
+- The placement is an object (`ToAnchoredPlacement`) and not a symbol, so a client can define its own one.
+- A positive offset moves me away from the center of the reference element, whatever the corner or the edge: with 5 @ 8, `atTopLeft` moves me to the left and up, `atBottomRight` to the right and down. `atCenter` moves me to the right and down.
+- A float is a child of its reference element, and a badge is not. This is why `attachToElement:`, `detachFromElement` and `isAttached` are defined by my subclasses.
+- I never take the focus.
+
+## Usage
+
+1. A client creates an instance of one of my concrete subclasses, and fills it with `builder:` or its own messages.
+2. It chooses a placement (`atTopLeft`, `atCenter`, `atPerimeterAround:atDegrees:`, `placement:`…) and an `offset:`. They can be changed at any time.
+3. It sends `attachToElement:` with the reference element. An element that is attached must be detached before it is attached to another one.
+4. `detachFromElement` removes me from the reference element. I can be attached again.
+
+## Implementation Notes
+
+- A change of the placement or the offset requests a configuration. My anchors are computed by `applyConfiguration`, so in the next pulse.
+"
 Class {
 	#name : #ToAnchoredElement,
 	#superclass : #ToElement,
@@ -7,6 +35,22 @@ Class {
 	],
 	#category : #'Toplo-Widget-Float'
 }
+
+{ #category : #instances }
+ToAnchoredElement class >> instanceDefault [
+	"When I am abstract, I answer an instance of one of my subclasses."
+
+	<sampleInstance>
+	^ self isAbstract
+		  ifTrue: [ ToFloatElement instanceDefault ]
+		  ifFalse: [ self new ]
+]
+
+{ #category : #testing }
+ToAnchoredElement class >> isAbstract [
+
+	^ self == ToAnchoredElement
+]
 
 { #category : #configuration }
 ToAnchoredElement >> applyConfiguration [ 

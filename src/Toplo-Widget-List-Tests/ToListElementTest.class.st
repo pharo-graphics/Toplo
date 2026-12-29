@@ -33,6 +33,16 @@ ToListElementTest >> listWithRemoveRowButtons [
 ]
 
 { #category : #accessing }
+ToListElementTest >> openListOf: aCollection [
+
+	| list |
+	list := ToListElement new.
+	list dataAccessor addAll: aCollection.
+	space deferAndSettle: [ space root addChild: list ].
+	^ list
+]
+
+{ #category : #accessing }
 ToListElementTest >> statesOfAmerica [
 
 	^ { #Alabama. #Alaska. #Arizona. #Arkansas. #California. #Colorado.
@@ -850,6 +860,31 @@ ToListElementTest >> testRemoveAll [
 	self assert: l selectionModel selectedIndexes isEmpty
 ]
 
+{ #category : #'test - selection' }
+ToListElementTest >> testSelectAfterAddingItemsInTheSameFrame [
+
+	| list |
+	list := self openListOf: #( a b c ).
+	space deferAndSettle: [
+		list dataAccessor addFirst: #z.
+		list selecter selectOnlyIndex: 1 ].
+	self assertCollection: list selecter selectedIndexes hasSameElements: #( 1 )
+]
+
+{ #category : #'test - selection' }
+ToListElementTest >> testSelectAfterReplacingTheItemsInTheSameFrame [
+
+	| list |
+	list := self openListOf: #( a b c ).
+	space deferAndSettle: [ list selecter selectOnlyIndex: 1 ].
+	space deferAndSettle: [
+		list dataAccessor
+			removeAll;
+			addAll: #( b c ).
+		list selecter selectOnlyIndex: 1 ].
+	self assertCollection: list selecter selectedIndexes hasSameElements: #( 1 )
+]
+
 { #category : #'test selection - select next/previous' }
 ToListElementTest >> testSelectAndScrollToNext [
 
@@ -912,6 +947,17 @@ ToListElementTest >> testSelectAndScrollToPrevious [
 	self
 		assert: l selectionModel selectedIndexes asArray
 		equals: #( 2 3 4 )
+]
+
+{ #category : #'test - selection' }
+ToListElementTest >> testSelectBeforeAddingItemsInTheSameFrame [
+
+	| list |
+	list := self openListOf: #( a b c ).
+	space deferAndSettle: [
+		list selecter selectOnlyIndex: 1.
+		list dataAccessor addFirst: #z ].
+	self assertCollection: list selecter selectedIndexes hasSameElements: #( 2 )
 ]
 
 { #category : #'test selection - adding/removing' }

@@ -1,3 +1,8 @@
+"
+I hold the actions of an element, and tell it with a `ToActionPoolRunnedEvent` when all of them have run. A menu item waits for this event to close its window.
+
+A run begins with the first action that runs, and ends when each action registered at this time has run once. `remainingActionLinks` holds the ones that I still wait for. It is empty between two runs.
+"
 Class {
 	#name : #ToActionPool,
 	#superclass : #Object,
@@ -5,7 +10,7 @@ Class {
 		'holder',
 		'runCount',
 		'registeredActionLinks',
-		'runningRegisteredActionLinks'
+		'remainingActionLinks'
 	],
 	#category : #'Toplo-Core-WidgetLink'
 }
@@ -19,52 +24,19 @@ ToActionPool >> actionLinks [
 { #category : #'private - running' }
 ToActionPool >> actionRunRequest: anEvent [
 
-	runningRegisteredActionLinks ifNotNil: [ ^ self ].
-	runningRegisteredActionLinks := registeredActionLinks copy
+	remainingActionLinks ifEmpty: [ remainingActionLinks := self actionLinks ]
 ]
 
 { #category : #'private - running' }
 ToActionPool >> actionRunnedEvent: anEvent [
 
-	self checkRunningOf: anEvent actionLink.
-
-	self allRunningActionsAreSynchronized ifFalse: [ ^ self ].
-
-	" notify that all actions are runned "
-	self notifyActionPoolRunned
+	self stopWaitingFor: anEvent actionLink
 ]
 
 { #category : #'private - running' }
 ToActionPool >> allActionsAreRunned [
 
-	^ self registeredActionLinks allSatisfy: [ :ral |
-		  ral nextRunCount = (ral actionLink runCount + 1) ]
-]
-
-{ #category : #'private - running' }
-ToActionPool >> allRunningActionsAreSynchronized [
-
-	^ (runningRegisteredActionLinks allSatisfy: [ :ral |
-		 ral nextRunCount = ral actionLink runCount ])
-]
-
-{ #category : #'private - running' }
-ToActionPool >> checkRunningOf: anActionLink [
-	" check if the action link is allowed to run here "
-
-	" is the actionLink in the current runned set ?"
-	(self runningActionLinks includes: anActionLink) ifTrue: [ ^ self ].
-
-	" it doesn't but it is registered ? if true, just add it in the current runned set "
-	(registeredActionLinks
-		 detect: [ :ral | ral actionLink = anActionLink ]
-		 ifNone: [ ]) ifNotNil: [ :ral |
-			runningRegisteredActionLinks add: ral.
-			^ self ].
-
-	" not registered here at all "
-	Error signal:
-		'Incorrect running state: Maybe action link has not been correctly unregistered '
+	^ remainingActionLinks isEmpty
 ]
 
 { #category : #accessing }
@@ -80,26 +52,23 @@ ToActionPool >> holder: anElement [
 ]
 
 { #category : #initialization }
-ToActionPool >> initialize [ 
+ToActionPool >> initialize [
 
 	super initialize.
 	registeredActionLinks := IdentitySet new.
+	remainingActionLinks := IdentitySet new.
 	runCount := 0
 ]
 
 { #category : #'private - running' }
 ToActionPool >> notifyActionPoolRunned [
 
-	runningRegisteredActionLinks := nil.
 	runCount := runCount + 1.
 
-	self registeredActionLinks do: [ :ral |
-		ral nextRunCount: ral actionLink runCount + 1 ].
-
 	holder ifNotNil: [ :h |
-			h dispatchEvent: (ToActionPoolRunnedEvent new
-					 sourceActionLinkPool: self;
-					 yourself) ]
+		h dispatchEvent: (ToActionPoolRunnedEvent new
+			 sourceActionLinkPool: self;
+			 yourself) ]
 ]
 
 { #category : #'adding / removing' }
@@ -129,18 +98,21 @@ ToActionPool >> runCount: anObject [
 	runCount := anObject
 ]
 
-{ #category : #accessing }
-ToActionPool >> runningActionLinks [ 
+{ #category : #'private - running' }
+ToActionPool >> stopWaitingFor: anActionLink [
+	"The action is not among the remaining ones when it already ran, for example because it ran itself again."
 
-	^ runningRegisteredActionLinks collect: [ :ral | ral actionLink ]
+	remainingActionLinks
+		remove: anActionLink ifAbsent: [ ^ self ];
+		ifEmpty: [ self notifyActionPoolRunned ]
 ]
 
 { #category : #'adding / removing' }
 ToActionPool >> unregisterActionLink: anActionLink [
 
 	| registered |
-	registered := self registeredActionLinks detect: [ :ral |
-		              ral actionLink = anActionLink ].
+	registered := self registeredActionLinks detect: [ :ral | ral actionLink = anActionLink ].
 	registered unregisterActionLinkFromPool: self.
-	registeredActionLinks remove: registered
+	registeredActionLinks remove: registered.
+	self stopWaitingFor: anActionLink
 ]

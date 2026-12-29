@@ -179,6 +179,27 @@ ToPane >> removeDividers [
 	self removeChildren: self dividers
 ]
 
+{ #category : #'children add/remove' }
+ToPane >> replaceChild: aChildElement with: anotherElement [
+
+	super replaceChild: aChildElement with: anotherElement.
+	self replaceResizedElement: aChildElement with: anotherElement
+]
+
+{ #category : #'children add/remove' }
+ToPane >> replaceChild: aChildElement with: anotherElement as: aSymbol [
+
+	super replaceChild: aChildElement with: anotherElement as: aSymbol.
+	self replaceResizedElement: aChildElement with: anotherElement
+]
+
+{ #category : #dividers }
+ToPane >> replaceResizedElement: aChildElement with: anotherElement [
+	"The dividers beside a replaced child have to resize the element that takes its place"
+
+	self dividers do: [ :divider | divider replaceResizedElement: aChildElement with: anotherElement ]
+]
+
 { #category : #dividers }
 ToPane >> subpanes [
 

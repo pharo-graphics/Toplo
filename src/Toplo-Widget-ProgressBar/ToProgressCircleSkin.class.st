@@ -10,7 +10,7 @@ ToProgressCircleSkin >> installSkinEvent: anEvent [
 	super installSkinEvent: anEvent.
 	anEvent elementDo: [ :e |
 			e hasLabel ifTrue: [
-					e label text attributes: { (BlTextForegroundAttribute paint:
+					e label text attributes: { (BlTextForegroundDefaultAttribute paint:
 							 (e valueOfTokenNamed: #'color-text')) }.
 					e label textChanged ].
 

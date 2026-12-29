@@ -324,7 +324,9 @@ ToSkinStateGenerator >> primaryClickEvent: anEvent [
 
 { #category : #'mouse handlers' }
 ToSkinStateGenerator >> primaryMouseDownEvent: anEvent [
+	"Another handler of this event can have removed my target: there is no mouse up to wait for then"
 
+	target isAttachedToSceneGraph ifFalse: [ ^ self ].
 	pressed := true.
 	self addOutsideEventFilterOnEvent: anEvent.
 	self enqueueTransientState: (ToPressedSkinEvent sourceEvent: anEvent)

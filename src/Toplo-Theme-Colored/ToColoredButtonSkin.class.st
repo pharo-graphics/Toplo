@@ -9,7 +9,7 @@ ToColoredButtonSkin instanceDefault
 
 ## Design Rationale
 
-- The buttons have their own token, because with `color-bg-container` they have the color of the lists and of the checkboxes.
+- The buttons have their own token, because with `color-bg-container` they have the color of the lists.
 - A `#primary` button is filled with `color-primary`, or with `color-error` when it is also stamped `#danger`.
 - A `#danger` button has a border and a text in `color-error`. It is filled with this color under the mouse.
 - A `#dashed` button has a dashed border and the fill of the widgets.

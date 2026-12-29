@@ -1,3 +1,16 @@
+"
+I am a red badge with round ends. `ToNumericalBadge` shows a number in me, and `ToLabelledBadge` a text. See `ToBaseBadge` for the way I am attached to an element.
+
+## Examples
+
+```
+ToBaseBadge exampleBadges
+```
+
+## Implementation Notes
+
+- My corner radius is half of my height, so I update my geometry in `onMeasure:` when my height changes. With my minimal width of 16, a badge with one digit is a disc.
+"
 Class {
 	#name : #ToBadge,
 	#superclass : #ToBaseBadge,

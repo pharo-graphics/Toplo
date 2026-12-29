@@ -103,6 +103,7 @@ ToTreeNodeContainer >> initialize [
 	super initialize.
 	self addEventHandlerOn: ToArrowButtonClickedEvent do: [ :event |
 			event consume.
+			self selectLine.
 			self toggle ]
 ]
 
@@ -125,6 +126,18 @@ ToTreeNodeContainer >> nodeDepth [
 	^ self holder dataWrapper
 		  ifNil: [ 0 ]
 		  ifNotNil: [ :dw | dw nodeDepth ]
+]
+
+{ #category : #private }
+ToTreeNodeContainer >> selectLine [
+	"The arrow consumes the click, so the list does not select my line as it does for a click elsewhere on it."
+
+	| listElement mode |
+	listElement := self holder listElement.
+	mode := listElement primarySelectionMode.
+	(mode selectOnClick or: [ mode selectOnPressed ]) ifFalse: [ ^ self ].
+	listElement isFocusable ifTrue: [ listElement requestFocus ].
+	listElement selecter selectOnlyIndex: self holder position
 ]
 
 { #category : #testing }

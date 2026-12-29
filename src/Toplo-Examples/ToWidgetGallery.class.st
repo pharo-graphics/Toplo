@@ -205,6 +205,7 @@ ToWidgetGallery >> newThemeSelect [
 	themeSelect width: 250.
 	themeSelect dataViewBuilder: [ :view :aClass | view addChild: (ToLabel text: aClass name) ].
 	themeSelect popupListElement nodeBuilder: [ :node :aClass :holder | node addChild: (ToLabel text: aClass name) ].
+	themeSelect popupListElement useScrollbar: true.
 	themeSelect popupListElement dataAccessor addAll: self availableThemeClasses.
 	themeSelect
 		addEventHandlerOn: ToSelectChangedEvent

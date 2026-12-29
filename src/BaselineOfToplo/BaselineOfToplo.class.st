@@ -28,11 +28,11 @@ BaselineOfToplo >> dependencies: spec [
 
 	spec
 		baseline: 'Bloc'
-		with: [ spec repository: 'github://pharo-graphics/Bloc:v3.2.0' ].
+		with: [ spec repository: 'github://pharo-graphics/Bloc:v3.3.0' ].
 
 	spec
 		baseline: 'Album'
-		with: [ spec repository: 'github://pharo-graphics/Album:v0.13.0' ]
+		with: [ spec repository: 'github://pharo-graphics/Album:v0.14.0' ]
 ]
 
 { #category : #baselines }
@@ -55,13 +55,13 @@ BaselineOfToplo >> registerColoredThemePackages: spec [
 				   #'Toplo-Widget-Album' #'Toplo-Widget-Button'
 				   #'Toplo-Widget-Circular' #'Toplo-Widget-InnerWindow'
 				   #'Toplo-Widget-List' #'Toplo-Widget-Menu'
-				   #'Toplo-Widget-Select' #'Toplo-Widget-Table'
+				   #'Toplo-Widget-ProgressBar' #'Toplo-Widget-Select'
+				   #'Toplo-Widget-Slider' #'Toplo-Widget-Table'
 				   #'Toplo-Widget-Tree' ) ].
 
-	spec package: #'Toplo-Theme-Colored-Tests' with: [
-			spec requires:
-				#( #'Toplo-Theme-Colored' #'Toplo-Theme-Iris'
-				   #'Toplo-Theme-Pastels' ) ].
+	spec
+	package: #'Toplo-Theme-Colored-Tests'
+	with: [ spec requires: #( #'Toplo-Tests' #'Toplo-Theme-Colored' #'Toplo-Theme-Iris' #'Toplo-Theme-Pastels' ) ].
 
 	spec
 		package: #'Toplo-Theme-Iris'
@@ -116,9 +116,7 @@ BaselineOfToplo >> registerPackages: spec [
 		package: #'Toplo-Widget-Float'
 		with: [ spec requires: #( #Toplo ) ].
 
-	spec
-		package: #'Toplo-Widget-Float-Tests'
-		with: [ spec requires: #( #Toplo ) ].
+	spec package: #'Toplo-Widget-Float-Tests' with: [ spec requires: #( #'Toplo-Tests' #'Toplo-Widget-Float' ) ].
 
 	spec
 		package: #'Toplo-Widget-Button-Tests'
@@ -142,9 +140,7 @@ BaselineOfToplo >> registerPackages: spec [
 		package: #'Toplo-Widget-Image'
 		with: [ spec requires: #( #Toplo #'Toplo-Theme' ) ].
 
-	spec
-		package: #'Toplo-Widget-Image-Tests'
-		with: [ spec requires: #( #Toplo #'Toplo-Widget-Image' ) ].
+	spec package: #'Toplo-Widget-Image-Tests' with: [ spec requires: #( #'Toplo-Tests' #'Toplo-Widget-Image' ) ].
 
 	spec package: #'Toplo-Widget-InnerWindow' with: [
 			spec requires:
@@ -245,9 +241,7 @@ BaselineOfToplo >> registerPackages: spec [
 		spec requires:
 			#( #Toplo #'Toplo-Widget-Button' #'Toplo-Widget-List' ) ].
 
-	spec
-		package: #'Toplo-Widget-TabPane-Tests'
-		with: [ spec requires: #( #Toplo #'Toplo-Widget-TabPane' ) ].
+	spec package: #'Toplo-Widget-TabPane-Tests' with: [ spec requires: #( #'Toplo-Tests' #'Toplo-Widget-TabPane' ) ].
 
 	spec
 		package: #'Toplo-Widget-Tree'

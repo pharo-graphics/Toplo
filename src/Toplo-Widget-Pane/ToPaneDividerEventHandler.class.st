@@ -29,10 +29,24 @@ Class {
 	#superclass : #ToDividerEventHandler,
 	#instVars : [
 		'additionalHandlers',
-		'globalSideStartBounds'
+		'globalSideStartBounds',
+		'weightPerPixel'
 	],
 	#category : #'Toplo-Widget-Pane-Core'
 }
+
+{ #category : #accessing }
+ToPaneDividerEventHandler >> dragDeltaFromEvent: anEvent [
+	"Stop where one of the elements has its minimum extent. Further, the other one would take its place from the rest of the pane."
+
+	| delta divider firstRoom secondRoom |
+	delta := super dragDeltaFromEvent: anEvent.
+	anEvent modifiers isShift ifTrue: [ ^ delta ].
+	divider := anEvent currentTarget.
+	firstRoom := globalSideStartBounds first extent - self minimumExtent.
+	secondRoom := globalSideStartBounds second extent - self minimumExtent.
+	^ (divider isVertical and: [ divider parent isRightToLeft ]) ifTrue: [ delta min: firstRoom max: secondRoom negated ] ifFalse: [ delta min: secondRoom max: firstRoom negated ]
+]
 
 { #category : #'dnd handlers' }
 ToPaneDividerEventHandler >> dragEvent: anEvent [
@@ -103,8 +117,8 @@ ToPaneDividerEventHandler >> dragStartEvent: anEvent [
 	"side element's original bounds"
 	globalSideStartBounds := {
 		                         divider firstResizedElement bounds.
-		                         divider secondResizedElement bounds }
-		                         collect: [ :bnds | bnds inSpace bounds ]
+		                         divider secondResizedElement bounds } collect: [ :bnds | bnds inSpace bounds ].
+	weightPerPixel := divider weightPerPixel
 ]
 
 { #category : #'event handling' }
@@ -153,14 +167,10 @@ ToPaneDividerEventHandler >> eventsToHandle [
 { #category : #'dnd handlers' }
 ToPaneDividerEventHandler >> horizontalDragEvent: anEvent resizedElement: aResizedElement width: aWidth [
 
-	| w divider |
-	divider := anEvent currentTarget.
-	(aResizedElement isHMatchParent not or: [ anEvent modifiers isShift ])
-		ifTrue: [
-				aResizedElement width: aWidth.
-				^ self ].
-	w := divider resizedElementWeightFromWidth: aWidth.
-	aResizedElement constraints linear weight: w
+	(aResizedElement isHMatchParent not or: [ anEvent modifiers isShift ]) ifTrue: [
+		aResizedElement width: aWidth.
+		^ self ].
+	aResizedElement constraints linear weight: aWidth * weightPerPixel
 ]
 
 { #category : #accessing }
@@ -177,6 +187,19 @@ ToPaneDividerEventHandler >> otherResizedElementFrom: aResizedElement event: anE
 	^ aResizedElement = divider firstResizedElement
 		  ifTrue: [ divider secondResizedElement ]
 		  ifFalse: [ divider firstResizedElement ]
+]
+
+{ #category : #'event handling' }
+ToPaneDividerEventHandler >> replaceResizedElement: anElement with: anotherElement [
+	"Listen to anotherElement in place of anElement"
+
+	additionalHandlers := additionalHandlers collect: [ :association |
+		                      association key == anElement
+			                      ifTrue: [
+				                      anElement removeEventHandler: association value.
+				                      anotherElement addEventHandler: association value.
+				                      anotherElement -> association value ]
+			                      ifFalse: [ association ] ]
 ]
 
 { #category : #'dnd handlers' }
@@ -196,12 +219,8 @@ ToPaneDividerEventHandler >> resizeBounds: aBlBounds by: aPoint onEvent: anEvent
 { #category : #'dnd handlers' }
 ToPaneDividerEventHandler >> verticalDragEvent: anEvent resizedElement: aResizedElement height: aHeight [
 
-	| w divider |
-	divider := anEvent currentTarget.
-	(aResizedElement isVMatchParent not or: [ anEvent modifiers isShift ])
-		ifTrue: [
-				aResizedElement height: aHeight.
-				^ self ].
-	w := divider resizedElementWeightFromHeight: aHeight.
-	aResizedElement constraints linear weight: w
+	(aResizedElement isVMatchParent not or: [ anEvent modifiers isShift ]) ifTrue: [
+		aResizedElement height: aHeight.
+		^ self ].
+	aResizedElement constraints linear weight: aHeight * weightPerPixel
 ]

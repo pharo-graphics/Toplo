@@ -36,7 +36,6 @@ Class {
 { #category : #examples }
 ToMiscellaneousIcons class >> exampleRoundClose [
 
-	<sampleInstance>
 	^ (self iconNamed: #round_close)
 		  extent: 32 @ 32;
 		  yourself

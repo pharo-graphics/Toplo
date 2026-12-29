@@ -150,9 +150,9 @@ ToLabel >> fontSize: aNumber [
 
 { #category : #'api - text style' }
 ToLabel >> foreground: aBlPaint [
+	"Set the color of the characters of my text that do not have a color of their own"
 
-	"self text asString = '3: Arizona' ifTrue: [ 'foreground. ' trace. aBlPaint traceCr ]."
-	self attributesBuilder attribute: (BlTextForegroundAttribute paint: aBlPaint)
+	self attributesBuilder foreground: aBlPaint
 ]
 
 { #category : #'private-editing' }

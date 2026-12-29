@@ -32,6 +32,23 @@ ToLabelTest >> testBeMultiline [
 ]
 
 { #category : #tests }
+ToLabelTest >> testKeepTheColorsOfTheText [
+	"The skin only colors the characters that do not have a color of their own"
+
+	| label text |
+	text := 'red text' asRopedText.
+	text attribute: (BlTextForegroundAttribute paint: Color red) from: 1 to: 3.
+	label := ToLabel text: text.
+	space deferAndSettle: [ space root addChild: label ].
+	self assertCollection: (label text attributesAt: 1) includesAll: { (BlTextForegroundAttribute paint: Color red) }.
+	self assertCollection: (label text attributesAt: 5) includesAll: { (BlTextForegroundDefaultAttribute paint: (label valueOfTokenNamed: #'color-text')) }.
+
+	space deferAndSettle: [ label disable ].
+	self assertCollection: (label text attributesAt: 1) includesAll: { (BlTextForegroundAttribute paint: Color red) }.
+	self assertCollection: (label text attributesAt: 5) includesAll: { (BlTextForegroundDefaultAttribute paint: (label valueOfTokenNamed: #'color-text-disabled')) }
+]
+
+{ #category : #tests }
 ToLabelTest >> testSkinUpdatedAfterTextChanged [
 	" test if changing the text of a ToLabel do rebuild its skin  "
 

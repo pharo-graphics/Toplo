@@ -27,6 +27,22 @@ ToAlbumSkinTest >> testFocusedSkinEvent [
 ]
 
 { #category : #tests }
+ToAlbumSkinTest >> testKeepTheColorsOfTheText [
+	"The skin only colors the characters that do not have a color of their own"
+
+	| album text |
+	text := 'red text' asRopedText.
+	text attribute: (BlTextForegroundAttribute paint: Color red) from: 1 to: 3.
+	album := ToAlbum new
+		         extent: 100 @ 100;
+		         text: text;
+		         yourself.
+	space deferAndSettle: [ space root addChild: album ].
+	self assertCollection: (album text attributesAt: 1) includesAll: { (BlTextForegroundAttribute paint: Color red) }.
+	self assertCollection: (album text attributesAt: 5) includesAll: { (BlTextForegroundDefaultAttribute paint: (album valueOfTokenNamed: #'color-text')) }
+]
+
+{ #category : #tests }
 ToAlbumSkinTest >> testUnfocusedSkinEvent [
 
 	| a1 a2 unfocusCount |

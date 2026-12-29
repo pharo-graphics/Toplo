@@ -12,6 +12,18 @@ ToBeeThemeTest >> setUp [
 ]
 
 { #category : #tests }
+ToBeeThemeTest >> testButtonLabelKeepsTheColorsOfItsText [
+
+	| button text |
+	text := 'red text' asRopedText.
+	text attribute: (BlTextForegroundAttribute paint: Color red) from: 1 to: 3.
+	button := ToButton labelText: text.
+	space deferAndSettle: [ space root addChild: button ].
+	self assertCollection: (button label text attributesAt: 1) includesAll: { (BlTextForegroundAttribute paint: Color red) }.
+	self assertCollection: (button label text attributesAt: 5) includesAll: { (BlTextForegroundDefaultAttribute paint: (button valueOfTokenNamed: #'color-text')) }
+]
+
+{ #category : #tests }
 ToBeeThemeTest >> testDefaultButtonSkin [
 
 	| button |

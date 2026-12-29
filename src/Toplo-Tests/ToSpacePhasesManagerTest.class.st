@@ -7,11 +7,15 @@ Class {
 	#category : #'Toplo-Tests-Core-SpaceFrame'
 }
 
-{ #category : #running }
-ToSpacePhasesManagerTest >> setUp [
+{ #category : #private }
+ToSpacePhasesManagerTest >> performTest [
+	"A pulse changes the flags that the tests check. Stopping the host does not prevent it, because its loop starts again as soon as an element changes. So run the test with a higher priority than the one of the loop."
 
-	super setUp.
-	space host stop
+	| process priority |
+	process := Processor activeProcess.
+	priority := process priority.
+	process priority: self host pulseLoop processPriority + 1.
+	[ super performTest ] ensure: [ process priority: priority ]
 ]
 
 { #category : #tests }

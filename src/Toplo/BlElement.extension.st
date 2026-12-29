@@ -317,15 +317,6 @@ BlElement >> ensuredToploExtension [
 { #category : #'*Toplo' }
 BlElement >> fallBackValueOfTokenNamed: aSymbol inContext: aContext [
 
-	(String streamContents: [ :str |
-			 str nextPutAll: '*** Warning: The token #'''.
-			 str nextPutAll: aSymbol asString.
-			 str nextPutAll:
-				 ''' lookup failed. Trying the last installed theme.'.
-			 str nextPutAll: String cr.
-			 str nextPutAll: '       '.
-			 str nextPutAll: 'Context: '.
-			 aContext sender printOn: str ]) traceCr.
 	self dispatchEvent: (ToTokenPropertyNotFoundEvent new
 			 name: aSymbol;
 			 yourself).

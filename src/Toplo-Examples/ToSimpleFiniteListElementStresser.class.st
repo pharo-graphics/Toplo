@@ -23,8 +23,6 @@ ToSimpleFiniteListElementStresser >> maxRound [
 ToSimpleFiniteListElementStresser >> processBlock [
 
 	^ [
-		  | startTime endTime |
-		  startTime := DateAndTime now.
 		  round := 0.
 		  self maxRound timesRepeat: [
 				  round := round + 1.
@@ -84,7 +82,5 @@ ToSimpleFiniteListElementStresser >> processBlock [
 				  list deferOrValue: [ list selecter deselectAll ].
 				
 				  self storeRunnedAction: 'list selecter selectIndex: 3.'.
-				  list deferOrValue: [ list selecter selectIndex: 3 ] ].
-		  endTime := DateAndTime now.
-		  (endTime - startTime) asDuration traceCr ]
+				  list deferOrValue: [ list selecter selectIndex: 3 ] ] ]
 ]

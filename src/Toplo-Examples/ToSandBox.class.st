@@ -220,7 +220,6 @@ ToSandBox class >> classTree [
 			target := request currentTarget.
 			selectionModel := request selectionModel.
 			indexes := request selectedIndexes.
-			indexes traceCr.
 			menu addItem: (ToMenuItem new
 					 labelText: 'Expand all';
 					 clickAction: [
@@ -1532,9 +1531,6 @@ ToSandBox class >> example_Checkbox [
 	| chb |
 	ToTheme cleanUp.
 	chb := ToCheckbox new label: (ToLabel text: 'Checkbox').
-	chb addEventHandlerOn: ToSkinEvent do: [ :evt | evt traceCr ].
-	chb checkAction: [ :evt   |
-		evt target isChecked traceCr ].
 	chb openInInnerWindow
 ]
 
@@ -1546,9 +1542,6 @@ ToSandBox class >> example_Checkbox2 [
 	chb := ToCheckbox new label: (ToLabel text: 'Checkbox').
 	chb switchToNextCheckStateOnClick: false.
 	chb addEventHandlerOn: BlClickEvent do: [ :event | chb checked: chb checked not ].
-	chb addEventHandlerOn: ToSkinEvent do: [ :evt | evt traceCr ].
-	chb checkAction: [ :evt   |
-		evt target isChecked traceCr ].
 	chb openInInnerWindow
 ]
 
@@ -1558,7 +1551,6 @@ ToSandBox class >> example_CheckboxChecked [
 	| chb |
 	ToTheme cleanUp.
 	chb := ToCheckbox new label: (ToLabel text: 'Checkbox').
-	chb addEventHandlerOn: ToSkinEvent do: [ :evt | evt traceCr ].
 	chb checkAction: [ :evt   |
 		evt target isChecked ].
 	chb checked: true.
@@ -1571,10 +1563,6 @@ ToSandBox class >> example_CheckboxCheckedDisabled [
 	| chb sp disBtn |
 	ToTheme cleanUp.
 	chb := ToCheckbox new label: (ToLabel text: 'Checkbox').
-	chb addEventHandlerOn: ToSkinEvent do: [ :evt | evt traceCr ].
-	chb checkAction: [ :evt  |
-		'isChecked: ' trace.
-		evt target isChecked traceCr ].
 	chb checked: true.
 	chb disabled: true.
 	disBtn := ToSwitchButton new labelText: 'Enable/disable'.
@@ -1607,9 +1595,6 @@ ToSandBox class >> example_CheckboxGroupAndNoneStrategy [
 	group registerAll: buttons.
 
 	container := ToElement new.
-	group
-		addEventHandlerOn: ToCheckableGroupChangedEvent
-		do: [ :evt | evt checkedList traceCr ].
 
 	container constraintsDo: [ :c |
 			c horizontal matchParent.
@@ -1639,9 +1624,6 @@ ToSandBox class >> example_CheckboxGroupAndStrictStrategy [
 	buttons third checked: true.
 	group registerAll: buttons.
 	container := ToElement new.
-	group
-		addEventHandlerOn: ToCheckableGroupChangedEvent
-		do: [ :evt | evt checkedList traceCr ].
 	container constraintsDo: [ :c |
 		c horizontal matchParent.
 		c vertical matchParent ].
@@ -1671,9 +1653,6 @@ ToSandBox class >> example_CheckboxGroupAndWeakStrategy [
 	group registerAll: buttons.
 
 	container := ToElement new.
-	group
-		addEventHandlerOn: ToCheckableGroupChangedEvent
-		do: [ :evt | evt checkedList traceCr ].
 	container constraintsDo: [ :c |
 		c horizontal matchParent.
 		c vertical matchParent ].
@@ -1724,8 +1703,6 @@ ToSandBox class >> example_CheckboxStartFlexibleWithGroupPane [
 		group addChild: chb ].
 	group registeredCheckables second checked: true.
 
-	group 
-		groupCheckAction: [ :evt | evt checkedList traceCr ].
 	group matchParent.
 	group openInSpace
 ]
@@ -1749,9 +1726,6 @@ ToSandBox class >> example_CheckboxVertical [
 	ToTheme cleanUp.
 	chb := ToCheckbox new label: (ToLabel text: 'Checkbox').
 	chb beVertical.
-	chb addEventHandler: (BlEventHandler
-			 on: ToSkinEvent
-			 do: [ :evt | evt target = chb ifTrue: [ evt traceCr ] ]).
 	chb checked: true.
 	chb openInInnerWindow
 ]
@@ -1771,7 +1745,6 @@ ToSandBox class >> example_CheckboxVerticalGroupHorizontal [
 		chb beEndToStart.
 		group addChild: chb ].
 	group registeredCheckables second checked: true.
-	group groupCheckAction:[ :evt | evt checkedList traceCr ].
 	group openInSpace
 ]
 
@@ -2104,7 +2077,6 @@ ToSandBox class >> example_CircularMenuPane [
 	circularMenu addItem: item.
 
 	item := ToToggleMenuItem new labelText: 'Toggle'.
-	item clickAction: [:evt | evt traceCr ].
 	circularMenu addItem: item.
 	
 	item := ToMenuItem new labelText: 'Inspect'.
@@ -2351,7 +2323,6 @@ ToSandBox class >> example_ClassHierarchiesWithMethods [
 			target := request currentTarget.
 			selectionModel := request selectionModel.
 			indexes := request selectedIndexes.
-			indexes traceCr.
 			menu addItem: (ToMenuItem new
 					 labelText: 'Expand all';
 					 clickAction: [
@@ -3439,9 +3410,6 @@ ToSandBox class >> example_ListWithAllClassesAsButton [
 				      labelText: dataItem name;
 				      hMatchParent) ].
 	l dataAccessor addAll: Smalltalk globals allClasses.
-	l addEventHandler: (BlEventHandler
-			 on: ToListPrimarySelectionChangedEvent
-			 do: [ :evt | evt traceCr ]).
 	l openInSpace
 ]
 
@@ -3697,7 +3665,6 @@ ToSandBox class >> example_Menu2 [
 	menu := ToMenu new.
 	menu addItem: (ToMenuItem new
 			 labelText: 'Menu item';
-			 clickAction: [ :event | event traceCr ];
 			 yourself).
 	menu icon: (ToImage inner: (self iconNamed: #solidMenu)).
 	container pane addChild: menu.
@@ -4204,11 +4171,6 @@ ToSandBox class >> example_MixedEventGenerator [
 	count := 0.
 	color := Color white alpha: 0.3.
 
-	e addEventHandler: (BlEventHandler
-			 on: ToGeneratorEvent
-			 do: [ :event |
-					 event trace.
-					 event sourceEvent traceCr ]).
 
 	e addEventHandler: (BlEventHandler
 			 on: ToStillHoveredEvent
@@ -4311,7 +4273,7 @@ ToSandBox class >> example_PicsumPhotosGallery [
 	[
 	| allImagesData |
 	allImagesData := (STONJSON fromString:
-		                  'https://picsum.photos/list' asUrl
+		                  'https://picsum.photos/list' asZnUrl
 			                  retrieveContents) collect: [ :aDictionary |
 		                 ToExPicsumImageData fromDictionary:
 			                 aDictionary ].
@@ -4465,7 +4427,6 @@ ToSandBox class >> example_PreviousIntegers [
 			target := request currentTarget.
 			selectionModel := request selectionModel.
 			indexes := request selectedIndexes.
-			indexes traceCr.
 			menu addItem: (ToMenuItem new
 					 labelText: 'Expand all';
 					 clickAction: [
@@ -4504,9 +4465,9 @@ ToSandBox class >> example_ProtoObjectSubclasses [
 			indexes := request selectedIndexes.
 			menu addItem: (ToMenuItem new
 					 labelText: 'Expand all';
-					 clickAction: [ "[ target expandAll] millisecondsToRun traceCr"
+					 clickAction: [
 							 indexes
-								 ifEmpty: [ [ target expandAll ] timeToRun traceCr ]
+								 ifEmpty: [ target expandAll ]
 								 ifNotEmpty: [
 									 indexes do: [ :idx | (target dataSource at: idx) expandAll ] ] ];
 					 yourself).
@@ -4775,9 +4736,6 @@ ToSandBox class >> example_SelectMonoFiltrable [
 
 	| select innerWindow phtext |
 	select := ToSingleSelectElement new.
-	select
-		addEventHandlerOn: ToSelectChangedEvent
-		do: [ :event | event selectedIndexes traceCr ].
 
 
 	select manager minHeight: 35.
@@ -5321,11 +5279,6 @@ ToSandBox class >> example_SieveOnList2With_AllMethods [
 	filterField := sieve newTextField.
 	filterField placeholderString: 'Method name filter'.
 	listElement dataAccessor addAll: data.
-	listElement
-		addEventHandlerOn: ToSieveSelectionChangedEvent
-		do: [ :event |
-			'selected: ' trace.
-			event selectionModel selectedIndexes traceCr ].
 	listElement nodeBuilder: [ :node :dataItem :holder |
 		node addChild: (ToLabel new text: dataItem printString) ].
 	sieve filter: [ :aCompiledMethod :aPattern |
@@ -5396,10 +5349,6 @@ ToSandBox class >> example_SieveOnTree [
 				dataItem do: [ :c | stream nextPut: c asSymbol ] ] ].
 	treeElement placeholderBuilder: [ :placeholder :e |
 		placeholder empty ].
-	treeElement
-		addEventHandlerOn: ToListPrimarySelectionChangedEvent
-		do: [ :evt | evt selectedIndexes traceCr ].
-
 	data := SystemNavigation default allMethods.
 	treeElement contextMenuBuilder: [ :menu :request |
 			| selectionModel indexes target |
@@ -5408,9 +5357,9 @@ ToSandBox class >> example_SieveOnTree [
 			indexes := request selectedIndexes.
 			menu addItem: (ToMenuItem new
 					 labelText: 'Expand all';
-					 clickAction: [ "[ target expandAll] millisecondsToRun traceCr"
+					 clickAction: [
 							 indexes
-								 ifEmpty: [ [ target expandAll ] timeToRun traceCr ]
+								 ifEmpty: [ target expandAll ]
 								 ifNotEmpty: [
 									 indexes do: [ :idx | (target dataSource at: idx) expandAll ] ] ];
 					 yourself).
@@ -6007,9 +5956,6 @@ ToSandBox class >> example_ThemeSelectNoDeselection [
 	| select |
 	select := self themeSelect.
 	select placeholderString: 'Select a Toplo theme'.
-	select
-		addEventHandlerOn: ToSelectChangedEvent
-		do: [ :event | event selectedData asString traceCr ].
 	select selecter selectIndex: 4.
 	select allowDeselection: false.
 	select openInSpace.
@@ -6082,9 +6028,6 @@ ToSandBox class >> example_ToggleButtonGroupAndWeakStrategy [
 				 yourself) ].
 	group registeredCheckables second checked: true.
 	groupContainer := ToPane vertical.
-	group
-		addEventHandlerOn: ToCheckableGroupChangedEvent
-		do: [ :evt | evt checkedList traceCr ].
 
 	groupContainer width: 150.
 	groupContainer addChildren: group registeredCheckables.
@@ -6101,8 +6044,6 @@ ToSandBox class >> example_ToggleButtonGroupPaneAndStrictStrategy [
 				 labelText: day;
 				 hMatchParent;
 				 yourself) ].
-	group
-		groupCheckAction: [ :evt | evt checkedList traceCr ].
 	group openInSpace.
 	group registeredCheckables second checked: true.
 ]
@@ -6403,7 +6344,6 @@ ToSandBox class >> example_WithCheckBox [
 
 	menu addItem: (ToRadioMenuItem new
 			 label: (ToLabel text: 'Check');
-			 checkAction: [ :evt | evt target isChecked traceCr ];
 			 yourself).
 	grp := ToCheckableGroup new.
 	right := ToCheckMenuItem new
@@ -6444,7 +6384,6 @@ ToSandBox class >> example_WithOneRadio [
 	
 	menu addItem: (ToRadioMenuItem new
 			 label: (ToLabel text: 'Check');
-			 checkAction: [ :evt | evt target isChecked traceCr ];
 			 yourself).
 			
 	menu position: 10 @ 10.
@@ -6469,9 +6408,6 @@ ToSandBox class >> example_WithSeparator [
 	menu addSeparator.
 	menu addItem: (ToMenuItem new
 			 label: (ToLabel text: 'Close');
-			 clickAction: [ :evt |
-					 'Close action ' trace.
-					 evt traceCr ];
 			 yourself).
 	container pane addChild: menu.
 	container openInSpace
@@ -6547,9 +6483,6 @@ ToSandBox class >> example_buttonWith2Icons [
 	but := self example_buttonWithIcon.
 	but space deferAndSettle: [
 		but clickAction: [ :evt | evt currentTarget requestFocus ].
-		but addEventHandlerOn: ToSkinEvent do: [ :event | event traceCr ].
-		but clickAction: [ :evt | evt target traceCr ].
-		but addEventHandlerOn: BlDoubleClickEvent do: [ :event | event traceCr ].
 		but label: (ToLabel text: 'Button with 2 icons').
 		but endElement: (ToImage inner: ToThemeIcons searchOutlined16x16) ].
 	^ but
@@ -6607,11 +6540,9 @@ ToSandBox class >> example_buttonWithDisableEnable [
 		          yourself.
 	disabox checkAction: [ :evt | button disabled: evt target isChecked ].
 	button clickAction: [ :evt | disabox checked: true. button disabled: true ].
-	button addEventHandlerOn: ToHoveredSkinEvent do: [ :evt |  ].
 	pane addChild: disabox.
 	pane addChild: button.
 	disabox checked: true.
-	button addEventHandlerOn: ToSkinEvent do: [ :event | event traceCr ].
 	space root addChild: pane.
 	space show
 ]
@@ -6706,16 +6637,15 @@ ToSandBox class >> example_checkableListElement [
 
 { #category : #button }
 ToSandBox class >> example_clickAction [
+	"The same action is run by a click, and by code when the mouse enters the element."
 
 	| pane e action |
 	pane := ToPane vertical.
 	e := ToElement new.
 	e extent: 50 @ 50.
 	e background: Color blue.
-	action := e clickAction: [ :evt | evt traceCr ].
-	e addEventHandlerOn: BlClickEvent do: [ :event |
-			action run.
-			action runWithEvent: event ].
+	action := e newClickAction: [ :evt | e background: Color random ].
+	e addEventHandlerOn: BlMouseEnterEvent do: [ :event | action requestNextRunWithEvent: event ].
 	pane addChild: e.
 	pane openInSpace
 ]
@@ -7036,9 +6966,6 @@ ToSandBox class >> example_group [
 	container := ToPane horizontal.
 	group registeredCheckables last checked: true.
 	container addChildren: group registeredCheckables.
-	group
-		addEventHandlerOn: ToCheckableGroupChangedEvent
-		do: [ :evt | evt checkedList traceCr ].
 	container openInInnerWindow
 ]
 
@@ -7421,13 +7348,11 @@ ToSandBox class >> example_menuPane1 [
 
 	fileMenu addItem: (ToMenuItem new
 			 labelText: 'Open';
-			 tooltipString: 'open stuffs';
-			 clickAction: [ :evt :target | target traceCr ]).
+			 tooltipString: 'open stuffs').
 	fileMenu addSeparator.
 	fileMenu addItem: (ToMenuItem new
 			 labelText: 'Close';
-			 tooltipString: 'close stuffs';
-			 clickAction: [ :evt :target | target traceCr ]).
+			 tooltipString: 'close stuffs').
 
 	bar addFiller.
 	bar addItem: (ToMenu new
@@ -8080,11 +8005,6 @@ ToSandBox class >> example_segmentedWithLabels [
 							            ifFalse: [ stream nextPutAll: '     ' ] ] ].
 		       feedbackLabel text: t ].
 
-	seg addEventHandler: (BlEventHandler
-			 on: ToListStrongSelectionEvent
-			 do: [ :event |
-					 ' double click ' trace.
-					 event indexes traceCr ]).
 
 	seg addEventHandlerOn: ToListPrimarySelectionChangedEvent do: maj.
 	seg addEventHandlerOn: ToAddedToSpaceEvent do: maj.
@@ -8129,11 +8049,6 @@ ToSandBox class >> example_segmentedWithLabelsAndIcons [
 				            stream nextPutAll: '- ' ] ] ].
 	       feedbackPane addChild: (ToLabel text: t) ].
 
-	seg addEventHandler: (BlEventHandler
-			 on: ToListStrongSelectionEvent
-			 do: [ :event |
-				 ' double click ' trace.
-				 event indexes traceCr ]).
 
 	seg addEventHandlerOn: ToListPrimarySelectionChangedEvent do: maj.
 	seg addEventHandlerOn: ToAddedToSpaceEvent do: maj.
@@ -8264,12 +8179,6 @@ ToSandBox class >> example_stillHoveredEvent [
 	e border: Color black.
 	count := 0.
 	e addEventHandler: (BlEventHandler
-			 on: ToGeneratorEvent
-			 do: [ :event |
-					 event trace.
-					 ' ' trace.
-					 event sourceEvent traceCr ]).
-	e addEventHandler: (BlEventHandler
 			 on: ToStillHoveredEvent
 			 do: [ :event |
 					 lab text: count asString asRopedText.
@@ -8305,12 +8214,6 @@ ToSandBox class >> example_stillHoveredEventWithMixedHandler [
 	e border: Color black.
 	count := 0.
 	e addEventHandler: (BlEventHandler
-			 on: ToGeneratorEvent
-			 do: [ :event |
-					 event trace.
-					 ' ' trace.
-					 event sourceEvent traceCr ]).
-	e addEventHandler: (BlEventHandler
 			 on: ToStillHoveredEvent
 			 do: [ :event |
 					 lab text: count asString asRopedText.
@@ -8344,11 +8247,6 @@ ToSandBox class >> example_stillPressedEvent [
 	count := 0.
 	color := Color white alpha: 0.3.
 
-	e addEventHandler: (BlEventHandler
-			 on: ToGeneratorEvent
-			 do: [ :event |
-					 event trace.
-					 event sourceEvent traceCr ]).
 
 	e addEventHandler: (BlEventHandler
 			 on: ToStillPressedEvent
@@ -8393,11 +8291,6 @@ ToSandBox class >> example_stillPressedEventWithMixedHandler [
 	count := 0.
 	color := Color white alpha: 0.3.
 
-	e addEventHandler: (BlEventHandler
-			 on: ToGeneratorEvent
-			 do: [ :event |
-					 event trace.
-					 event sourceEvent traceCr ]).
 
 	e addEventHandler: (BlEventHandler
 			 on: ToStillPressedEvent
@@ -8546,9 +8439,6 @@ ToSandBox class >> example_switchButton [
 
 	| th |
 	th := ToSwitchButton new.
-	th
-		addEventHandlerOn: ToSkinEvent
-		do: [ :event | event traceCr ].
 	th checked: true.
 	th openInSpace
 ]
@@ -8572,17 +8462,13 @@ ToSandBox class >> example_switchButton2 [
 { #category : #'switch button' }
 ToSandBox class >> example_switchButton3 [
 
-	| but onLab offLab onHandleIm handler |
+	| but onLab offLab onHandleIm |
 	but := ToSwitchButton new.
 	but wishedTrackExtent: 350@50.
 	but endToStart: true.
 	but startFlexible: true.
 	but hMatchParent.
 	but labelText: ('Something' asRopedText fontSize: 44).
-	handler := BlEventHandler
-		           on: ToSkinEvent
-		           do: [ :event | event traceCr ].
-	but addEventHandler: handler.
 	onLab := ToLabel text: ('In' asRopedText foreground: Color white; fontSize: 44).
 	offLab := ToLabel text: ('Out' asRopedText foreground: Color white; fontSize: 44).
 	onHandleIm := ToImage inner: (but iconNamed: #glamorousAccept).
@@ -8682,17 +8568,12 @@ ToSandBox class >> example_textFieldWithAutocompletePopup_experiment [
 				 t atTextIndex: event index do: [ :e :lidx |
 					 | origin |
 					 origin := e screenCornerAt: lidx.
-					 e localPointToGlobal: origin "traceCr" ].
+					 e localPointToGlobal: origin ].
 				 selecter := t selecter.
 				 wordStart := selecter findWordStartBefore: event toIndex.
 				 sub := (t text copyFrom: wordStart to: event toIndex).
 				 sub asString ifNotEmpty: [ :pat |
 					 queryRunner processPattern: pat for: t ] ]).
-	t addEventHandlerOn: ToItemsQueryResultEvent do: [ :event |
-		(event items collect: [ :m | m ]) asArray in: [ :result |
-			result size trace.
-			'->' trace.
-			(result first: (5 min: result size)) traceCr ] ].
 	t openInSpace
 ]
 
@@ -8907,7 +8788,7 @@ ToSandBox class >> example_toBasicButton4 [
 { #category : #'button-dep' }
 ToSandBox class >> example_toButtonOrientationChanger [
 
-	| but space iconImage count |
+	| but space iconImage |
 	but := ToButton new.
 	but label: (ToLabel text: 'Button' asRopedText bold).
 	iconImage := BlElement new
@@ -8915,10 +8796,7 @@ ToSandBox class >> example_toButtonOrientationChanger [
 		             background: Color lightGray;
 		             yourself.
 	but iconImage: iconImage.
-	count := 0.
 	but clickAction: [ :evt |
-			count := count + 1.
-			count traceCr.
 			but orientation: but orientation inverted ].
 	space := BlSpace new.
 	space root addChild: but.
@@ -8953,9 +8831,6 @@ ToSandBox class >> example_toButtonWithIconAndText [
 					width: 4.5
 					offset: 0 @ 0).
 	but effect: (BlBlurAboveEffect new radius: 20).
-	but addEventHandler: (BlEventHandler
-			 on: BlPrimaryClickEvent
-			 do: [ :event | event currentTarget traceCr ]).
 
 	space := BlSpace new.
 	space root addChild: but.
@@ -9007,7 +8882,7 @@ ToSandBox class >> example_toButtonWithIconOnly [
 { #category : #'button-dep' }
 ToSandBox class >> example_toButtonWithTextAndIconHorizontal [
 
-	| but space count |
+	| but space |
 	but := ToButton new.
 	but label: (ToLabel text: 'Button').
 	but iconImage: (BlElement new
@@ -9016,10 +8891,6 @@ ToSandBox class >> example_toButtonWithTextAndIconHorizontal [
 			 yourself).
 	but beRightToLeft.
 	but layout cellSpacing: 10.
-	count := 0.
-	but addEventHandlerOn: BlClickEvent do: [ :event |
-			count := count + 1.
-			count traceCr ].
 	but clickAction: [ but icon background: Color random ].
 	space := BlSpace new.
 	space root addChild: but.
@@ -9276,7 +9147,6 @@ ToSandBox class >> example_toKeepTooltipWindowOnMouseLeaveWithEditableLabel [
 			window root addChild: editedLabel.
 			window root addChild: resetBtn ].
 
-	but clickAction: [ 'Button clicked' traceCr ].
 	win := but openInInnerWindow.
 	but ensuredTooltipManager anchorRoot: win
 ]
@@ -9891,7 +9761,6 @@ ToSandBox class >> experiment_intervalCollection [
 		  1 to: r1 do: [ :idx | (s containsIndex: idx) ifFalse: [ Error signal ] ].
 		  2 to: r2 by: 2 do: [ :idx | s deselectIndex: idx ].
 		  s = sc ifFalse: [ Error signal ] ].
-	t traceCr.
 	^ t
 ]
 
@@ -11113,9 +10982,6 @@ ToSandBox class >> themeSelectNoDeselectionPopupOnTop [
 	| select |
 	select := self themeSelect.
 	select placeholderString: 'Select a Toplo theme'.
-	select
-		addEventHandlerOn: ToSelectChangedEvent
-		do: [ :event | event selectedData asString traceCr ].
 	select selecter selectIndex: 4.
 	select allowDeselection: false.
 	select position: 210 @ 150.

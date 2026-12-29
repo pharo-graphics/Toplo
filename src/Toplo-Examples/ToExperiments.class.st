@@ -388,9 +388,6 @@ ToExperiments class >> example_LinearLayout [
 		        constraintsDo: [ :c |
 				        c horizontal matchParent.
 				        c minWidth: 50 ].
-	fill
-		addEventHandlerOn: BlElementExtentChangedEvent
-		do: [ :ann | fill width traceCr ].
 	right := BlElement new
 		         background: Color red;
 		         width: 100;
@@ -475,9 +472,6 @@ ToExperiments class >> example_LinearLayoutFillWithMatchParent [
 		        constraintsDo: [ :c |
 				        c horizontal matchParent.
 				        c minWidth: 50 ].
-	fill
-		addEventHandlerOn: BlElementExtentChangedEvent
-		do: [ :ann | fill width traceCr ].
 	right := BlElement new
 		         background: Color red;
 		         width: 100;
@@ -578,7 +572,6 @@ ToExperiments class >> example_MenuAroundCircle [
 									  iconImage: iconImage)
 									 clickAction: [ pane background: color ];
 									 yourself) ] ].
-			degrees traceCr.
 			sector := (BlAnnulusSectorGeometry new
 				           startAngle: degrees - gap;
 				           endAngle: degrees;
@@ -1418,7 +1411,6 @@ ToExperiments class >> example_toggle_sliding [
 			slide := slide isZero
 				         ifTrue: [ slideB value ]
 				         ifFalse: [ 0 ].
-			slide traceCr.
 			track transformDo: [ :aTransform |
 				aTransform translateBy: slide negated @ 0 ] ].
 
@@ -1479,7 +1471,6 @@ ToExperiments class >> example_toggle_sliding_with_animation1 [
 	         - toggle padding right. "+ left margin left + left margin right"
 
 	toggle addEventHandlerOn: BlClickEvent do: [
-			slide traceCr.
 			track addAnimation: (BlTransformAnimation new
 					 duration: 200 milliSeconds;
 					 transformDo: [ :b | b translateBy: slide @ 0 ]).
@@ -1567,12 +1558,6 @@ ToExperiments class >> example_twoChildrenInPolygon [
 
 	parent addChild: child.
 	parent addChild: child2.
-	parent addEventHandler: (BlEventHandler
-			 on: BlMouseEnterEvent
-			 do: [ 'Enter' traceCr ]).
-	parent addEventHandler: (BlEventHandler
-			 on: BlMouseLeaveEvent
-			 do: [ 'Leave' traceCr ]).
 	child addEventHandler: (BlEventHandler
 			 on: BlClickEvent
 			 do: [

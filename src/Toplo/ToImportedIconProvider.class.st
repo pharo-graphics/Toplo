@@ -48,11 +48,6 @@ ToImportedIconProvider class >> listElementWithAllIcons [
 	l vertical: true.
 	l withRowNumbers.
 
-	l addEventHandler: (BlEventHandler
-			 on: ToListStrongSelectionEvent
-			 do: [ :event |
-				 (event indexes collect: [ :idx | l dataAccessor at: idx ])
-					 traceCr ]).
 
 
 	styles := ToIconStyle allSubclasses asArray sort: [ :a :b |

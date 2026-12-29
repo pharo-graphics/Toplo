@@ -1,3 +1,28 @@
+"
+I provide icons from the files of one or more folders, my locations. The files are SVG by default, and can be PNG. The name of an icon is the name of its file, without the extension.
+
+## Examples
+
+```
+ToLocationIconProvider instanceDefault
+```
+
+## Design Rationale
+
+- An icon is loaded the first time it is asked for, and kept. `loadAllIcons` loads all of them at once.
+- A file that cannot be loaded does not stop `loadAllIcons`: I note it in my own log, and go on. I do not write to a global log such as the Transcript, so that a client can read the problems of one provider with `loadingLog`.
+
+## Usage
+
+1. A client creates me with `newLocation:forExtension:`, and can add other folders with `addLocation:`.
+2. It asks for an icon with `iconNamed:ifAbsent:`. I look for the file in my locations, in the order in which they were added.
+3. After `loadAllIcons`, it can read `loadingLog`. It is empty when every icon was loaded.
+
+## Implementation Notes
+
+- `loadingLog` is a stream, and the message `loadingLog` answers its contents. `iconNamed:ifAbsent:` does not write in it.
+- `loaderMap` gives for each extension the block that reads a file. The SVG one answers nil when the file is not valid.
+"
 Class {
 	#name : #ToLocationIconProvider,
 	#superclass : #ToIconProvider,
@@ -5,10 +30,19 @@ Class {
 		'icons',
 		'locations',
 		'fileNameExtension',
-		'loaderMap'
+		'loaderMap',
+		'loadingLog'
 	],
 	#category : #'Toplo-Core-Theme'
 }
+
+{ #category : #instances }
+ToLocationIconProvider class >> instanceDefault [
+	"A provider without location: add one with addLocation:."
+
+	<sampleInstance>
+	^ self new
+]
 
 { #category : #'instance creation' }
 ToLocationIconProvider class >> newLocation: aLocation forExtension: aFilenameExtension [
@@ -66,9 +100,10 @@ ToLocationIconProvider >> icons [
 ToLocationIconProvider >> initialize [
 
 	super initialize.
-	locations := #().
+	locations := #(  ).
 	self initializeLoaderMap.
-	icons := Dictionary new
+	icons := Dictionary new.
+	loadingLog := String new writeStream
 ]
 
 { #category : #initialization }
@@ -100,15 +135,16 @@ ToLocationIconProvider >> inspectionIcons: aBuilder [
 
 { #category : #utilities }
 ToLocationIconProvider >> loadAllIcons [
+	"Load the icons of all my locations. Those that cannot be loaded are in the loadingLog."
 
 	self locations do: [ :eachLocation |
-		(eachLocation filesMatching: '*.' , self filenameExtension) do: [
-			:each |
-			| loaded |
-			loaded := self loadIcon: each.
-			loaded
-				ifNil: [ ('Error: ' , each asString) traceCr ]
-				ifNotNil: [ icons at: each basename put: loaded ] ] ]
+		(eachLocation filesMatching: '*.' , self filenameExtension) do: [ :each |
+			[
+				(self loadIcon: each)
+					ifNil: [ self logNotLoaded: each because: 'invalid file' ]
+					ifNotNil: [ :loaded | icons at: each basename put: loaded ] ]
+				on: Error
+				do: [ :error | self logNotLoaded: each because: error description ] ] ]
 ]
 
 { #category : #utilities }
@@ -132,7 +168,26 @@ ToLocationIconProvider >> loadIconNamed: aSymbol [
 ]
 
 { #category : #accessing }
+ToLocationIconProvider >> loadingLog [
+	"Answer a line for each icon that loadAllIcons could not load."
+
+	^ loadingLog contents
+]
+
+{ #category : #accessing }
 ToLocationIconProvider >> locations [
 
 	^ locations
+]
+
+{ #category : #private }
+ToLocationIconProvider >> logNotLoaded: aFileReference because: aString [
+
+	loadingLog
+		nextPutAll: 'Icon not loaded: ';
+		nextPutAll: aFileReference fullName;
+		nextPutAll: ' (';
+		nextPutAll: aString;
+		nextPut: $);
+		cr
 ]

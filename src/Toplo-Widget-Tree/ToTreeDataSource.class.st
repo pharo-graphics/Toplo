@@ -24,21 +24,25 @@ ToTreeDataSource >> itemsAtPath: aPath [
 
 { #category : #accessing }
 ToTreeDataSource >> pathOfIndex: index [
+	"Answer the index of each node among its siblings, from the root down to the node at index.
+	Read the rows upwards, and count only the siblings: the rows below an expanded sibling are not counted."
 
-	| path currentWrapper |
+	| path parentWrapper siblingIndex |
 	path := OrderedCollection new.
-	
-	currentWrapper := self at: index.
+	parentWrapper := (self at: index) parentWrapper.
+	siblingIndex := 1.
 
-	[ currentWrapper isNil ] whileFalse: [
-		path addFirst: currentWrapper position.
-		currentWrapper := currentWrapper parentWrapper ].
-	
-	path := path withIndexCollect: [ :x :i |
-		i = 1
-			ifTrue: [ self roots indexOf: (self at: path first) ]
-			ifFalse: [ x - (path at: i - 1) ] ].
-	
+	index - 1 to: 1 by: -1 do: [ :i |
+		| wrapper |
+		wrapper := self at: i.
+		wrapper == parentWrapper
+			ifTrue: [
+				path addFirst: siblingIndex.
+				parentWrapper := wrapper parentWrapper.
+				siblingIndex := 1 ]
+			ifFalse: [ wrapper parentWrapper == parentWrapper ifTrue: [ siblingIndex := siblingIndex + 1 ] ] ].
+	path addFirst: siblingIndex.
+
 	^ path
 ]
 

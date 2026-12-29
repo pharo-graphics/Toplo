@@ -1,3 +1,25 @@
+"
+I am a badge showing a number, my count. My tooltip shows the whole number when I show only a part of it.
+
+## Examples
+
+```
+ToBaseBadge exampleBadges
+```
+
+## Design Rationale
+
+- A count over my `overflowCount`, 99 by default, is shown as ""99+"", so that I stay small. My `count` keeps its value.
+- A count of zero usually means that there is nothing to notice, so I show no text then, unless `showZero:` is true. I am still displayed, as a disc without text.
+
+## Usage
+
+Change my count with `count:`, `increment`, `decrement`, `incrementBy:` or `decrementBy:`, even when I am attached: my label is updated at once. See `ToBaseBadge` for the rest.
+
+## Implementation Notes
+
+- My slots are observable: my label is built again each time `count`, `overflowCount` or `showZero` changes.
+"
 Class {
 	#name : #ToNumericalBadge,
 	#superclass : #ToBadge,
@@ -10,6 +32,15 @@ Class {
 	],
 	#category : #'Toplo-Widget-Float'
 }
+
+{ #category : #instances }
+ToNumericalBadge class >> instanceDefault [
+
+	<sampleInstance>
+	^ self new
+		  count: 5;
+		  yourself
+]
 
 { #category : #accessing }
 ToNumericalBadge >> count [

@@ -1,3 +1,12 @@
+"
+I place an element at the bottom left corner of its reference. `ToAnchoredElement>>atBottomLeft` creates me. See `ToAnchoredPlacement` for the rest.
+
+## Examples
+
+```
+ToAnchoredPlacement examplePlacements
+```
+"
 Class {
 	#name : #ToAnchoredAtBottomLeft,
 	#superclass : #ToAnchoredPlacement,

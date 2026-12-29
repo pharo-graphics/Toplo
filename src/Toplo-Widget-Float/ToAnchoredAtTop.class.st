@@ -1,3 +1,12 @@
+"
+I place an element at the middle of the top edge of its reference. `ToAnchoredElement>>atTop` creates me. See `ToAnchoredPlacement` for the rest.
+
+## Examples
+
+```
+ToAnchoredPlacement examplePlacements
+```
+"
 Class {
 	#name : #ToAnchoredAtTop,
 	#superclass : #ToAnchoredPlacement,

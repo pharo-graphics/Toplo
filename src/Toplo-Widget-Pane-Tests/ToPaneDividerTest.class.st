@@ -1,5 +1,5 @@
 "
-I check that dragging a `ToPaneDivider` moves it and resizes its elements, that nothing else changes their shares of the pane, and that it is placed in the middle of the gap between them.
+I check that dragging a `ToPaneDivider` moves it and resizes its elements, that a denied drag does neither, that nothing else changes their shares of the pane, and that it is placed in the middle of the gap between them.
 "
 Class {
 	#name : #ToPaneDividerTest,
@@ -13,8 +13,14 @@ ToPaneDividerTest >> drag: aDivider from: aStartPoint to: anEndPoint [
 	aDivider dispatchEvent: (BlDragStartEvent new
 		 position: aStartPoint;
 		 yourself).
+	self drag: aDivider to: anEndPoint
+]
+
+{ #category : #helpers }
+ToPaneDividerTest >> drag: aDivider to: aPoint [
+
 	aDivider dispatchEvent: (BlDragEvent new
-		 position: anEndPoint;
+		 position: aPoint;
 		 modifiers: BlKeyModifiers new;
 		 yourself).
 	self settle
@@ -95,6 +101,26 @@ ToPaneDividerTest >> settle [
 ]
 
 { #category : #tests }
+ToPaneDividerTest >> testDeniedDragDoesNotResizeElements [
+
+	| pane |
+	pane := self newPaneWithDivider.
+	pane dividers first addEventHandlerOn: ToDividerDragRequestEvent do: [ :event | event deny ].
+	self drag: pane dividers first from: 100 @ 50 to: 130 @ 50.
+	self assert: (self widthsOf: pane) equals: #( 100 200 )
+]
+
+{ #category : #tests }
+ToPaneDividerTest >> testDeniedDragInAVerticalPaneDoesNotResizeElements [
+
+	| pane |
+	pane := self newVerticalPaneWithLowerMargin: BlInsets empty.
+	pane dividers first addEventHandlerOn: ToDividerDragRequestEvent do: [ :event | event deny ].
+	self drag: pane dividers first from: 50 @ 100 to: 50 @ 130.
+	self assert: ((self elementsOf: pane) collect: [ :element | element height ] as: Array) equals: #( 100 100 )
+]
+
+{ #category : #tests }
 ToPaneDividerTest >> testDividerFollowsTheReplacementOfAChild [
 
 	| pane replacement divider |
@@ -127,6 +153,26 @@ ToPaneDividerTest >> testDragBesideAnElementOfFixedWidth [
 	self settle.
 	self drag: pane dividers first from: 100 @ 50 to: 150 @ 50.
 	self assert: (self widthsOf: pane) equals: #( 150 150 200 )
+]
+
+{ #category : #tests }
+ToPaneDividerTest >> testDragDeniedBeyondAWidthGoesOnWhenThePointerComesBack [
+
+	| pane divider startX |
+	pane := self newPaneWithDivider.
+	divider := pane dividers first.
+	startX := divider position x.
+	divider addEventHandlerOn: ToDividerDragRequestEvent do: [ :event | event delta x > 50 ifTrue: [ event deny ] ].
+	self drag: divider from: 100 @ 50 to: 140 @ 50.
+	self assert: (self widthsOf: pane) equals: #( 140 160 ).
+
+	self drag: divider to: 180 @ 50.
+	self assert: (self widthsOf: pane) equals: #( 140 160 ).
+	self assert: divider position x equals: startX + 40.
+
+	self drag: divider to: 120 @ 50.
+	self assert: (self widthsOf: pane) equals: #( 120 180 ).
+	self assert: divider position x equals: startX + 20
 ]
 
 { #category : #tests }

@@ -11,7 +11,7 @@ ToPaneDivider exampleDefault
 
 ## Design Rationale
 
-- The divider moves inside the action of `ToDividerDragRequestEvent`: a denied request leaves it where it was.
+- The divider moves inside the action of `ToDividerDragRequestEvent`: a denied request leaves it where it was. `dragElementsFromEvent:` is sent there too, for the subclasses that move other elements with the divider.
 - The delta keeps only the axis across the divider, the other coordinate is zero.
 
 ## Usage
@@ -39,6 +39,11 @@ ToDividerEventHandler >> dragDeltaFromEvent: anEvent [
 	localStartPosition := divider globalPointToLocal: globalStartPosition.
 	localEventPosition := divider globalPointToLocal: anEvent position.
 	^ (localEventPosition - localStartPosition) rounded
+]
+
+{ #category : #'dnd handlers' }
+ToDividerEventHandler >> dragElementsFromEvent: anEvent [
+	"The drag request was accepted and the divider has moved. My subclasses can move other elements with it."
 ]
 
 { #category : #'dnd handlers' }
@@ -72,7 +77,8 @@ ToDividerEventHandler >> dragEvent: anEvent [
 				       divider dispatchEvent: (ToDividerDragEvent new
 							        delta: orientedDragDelta;
 							        sourceEvent: anEvent;
-							        yourself) ];
+							        yourself).
+				       self dragElementsFromEvent: anEvent ];
 		       yourself.
 
 	divider dispatchRequest: req

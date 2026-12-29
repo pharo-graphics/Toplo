@@ -9,11 +9,7 @@ ToPaneDivider exampleDefault
 
 ## Usage
 
-`ToDividerEventHandler>>dragEvent:` creates me. My action moves the divider and dispatches `ToDividerDragEvent`. A listener can use `delta` to refuse a move that goes too far.
-
-## Implementation Notes
-
-- For a `ToPaneDivider`, denying me does not stop the resizing of its two elements. This is a known issue.
+`ToDividerEventHandler>>dragEvent:` creates me. My action moves the divider and dispatches `ToDividerDragEvent`; the one of a `ToPaneDivider` also resizes its two elements. A listener can use `delta` to refuse a move that goes too far.
 "
 Class {
 	#name : #ToDividerDragRequestEvent,

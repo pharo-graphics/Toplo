@@ -13,9 +13,28 @@ Class {
 }
 
 { #category : #helpers }
+ToImageTest >> extentOf: anImage in: aLayout [
+	"Answer the extent of anImage when it is the only child of an element of 400 @ 300 with aLayout."
+
+	space deferAndSettle: [
+		space root addChild: (BlElement new
+			 layout: aLayout;
+			 extent: 400 @ 300;
+			 addChild: anImage;
+			 yourself) ].
+	^ anImage extent
+]
+
+{ #category : #helpers }
 ToImageTest >> form [
 
 	^ self iconNamed: #delete
+]
+
+{ #category : #helpers }
+ToImageTest >> largeForm [
+
+	^ Form extent: 1000 @ 500 depth: 32
 ]
 
 { #category : #helpers }
@@ -113,6 +132,94 @@ ToImageTest >> testEmptyImageHasNoExtent [
 	self assert: image extent equals: 0 @ 0
 ]
 
+{ #category : #'tests - fit' }
+ToImageTest >> testFitAppliesToTheNextForms [
+
+	| image |
+	image := ToImage new
+		         fit: BlImageFit contain;
+		         innerImage: self largeForm;
+		         width: 200;
+		         yourself.
+	self assert: (self extentOf: image in: BlLinearLayout vertical) equals: 200 @ 100
+]
+
+{ #category : #'tests - fit' }
+ToImageTest >> testFitCanChange [
+
+	| image |
+	image := ToImage inner: self largeForm.
+	image width: 200.
+	self assert: (self extentOf: image in: BlLinearLayout vertical) equals: 200 @ 500.
+	space deferAndSettle: [ image fit: BlImageFit contain ].
+	self assert: image extent equals: 200 @ 100.
+	self assert: image innerImage imageBounds equals: (0 @ 0 extent: 200 @ 100).
+	space deferAndSettle: [ image fit: BlImageFit none ].
+	self assert: image extent equals: 200 @ 500.
+	self assert: image innerImage extent equals: 1000 @ 500
+]
+
+{ #category : #'tests - fit' }
+ToImageTest >> testFitEnlargesASmallForm [
+
+	| image |
+	image := ToImage inner: (Form extent: 10 @ 10 depth: 32).
+	image
+		fit: BlImageFit contain;
+		extent: 200 @ 100.
+	self extentOf: image in: BlFrameLayout new.
+	self assert: image innerImage extent equals: 200 @ 100.
+	self assert: image innerImage imageBounds equals: (50 @ 0 extent: 100 @ 100)
+]
+
+{ #category : #'tests - fit' }
+ToImageTest >> testFitKeepsTheProportionsInAColumn [
+	"The image takes the width of the column, and the height that its form needs."
+
+	| image |
+	image := ToImage inner: self largeForm.
+	image
+		fit: BlImageFit contain;
+		hMatchParent.
+	self assert: (self extentOf: image in: BlLinearLayout vertical) equals: 400 @ 200
+]
+
+{ #category : #'tests - fit' }
+ToImageTest >> testFitKeepsTheProportionsInARow [
+
+	| image |
+	image := ToImage inner: self largeForm.
+	image
+		fit: BlImageFit contain;
+		vMatchParent.
+	self assert: (self extentOf: image in: BlLinearLayout horizontal) equals: 600 @ 300
+]
+
+{ #category : #'tests - fit' }
+ToImageTest >> testFitWithAMaximumExtent [
+
+	| image |
+	image := ToImage inner: self largeForm.
+	image
+		fit: BlImageFit contain;
+		maxExtent: 300 @ 300.
+	self assert: (self extentOf: image in: BlFrameLayout new) equals: 300 @ 150
+]
+
+{ #category : #'tests - fit' }
+ToImageTest >> testFitWithAPadding [
+
+	| image |
+	image := ToImage inner: self largeForm.
+	image
+		fit: BlImageFit contain;
+		padding: (BlInsets all: 10);
+		width: 220.
+	self assert: (self extentOf: image in: BlFrameLayout new) equals: 220 @ 120.
+	self assert: image innerImage position equals: 10 @ 10.
+	self assert: image innerImage extent equals: 200 @ 100
+]
+
 { #category : #tests }
 ToImageTest >> testImageWithElementReplacesItsId [
 
@@ -147,8 +254,8 @@ ToImageTest >> testImageWithForm [
 	self assert: image hasInnerImage.
 	self assert: image sourceImage identicalTo: form.
 	self assert: image innerImage id asSymbol equals: ToImage formInnerImageId.
-	self assert: (image innerImage background isKindOf: BlImageBackground).
-	self assert: image innerFormImage equals: form.
+	self assert: image innerImage image identicalTo: form.
+	self assert: image innerFormImage identicalTo: form.
 	self assert: image innerSvgImage isNil
 ]
 

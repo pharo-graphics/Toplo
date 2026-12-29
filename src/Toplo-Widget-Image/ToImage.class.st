@@ -1,7 +1,7 @@
 "
 I am a Toplo element that shows an image. I take an image source (a `Form`, an SVG document as a string, or any object that answers an element to `asElement`) and convert it into an inner element that I display centered. I give Toplo one kind of element for icons and pictures, whatever their source, that skins can recolor and widgets can lay out like any other element.
 
-`inner:` creates me with a source and `innerImage:` changes it; `sourceImage` answers the source and `innerImage` the element built from it. `innerImageColor:` recolors me and `adaptToColor:` lets a skin recolor me when the setting allows it.
+`inner:` creates me with a source and `innerImage:` changes it; `sourceImage` answers the source and `innerImage` the element built from it. `fit:` scales a form in my bounds. `innerImageColor:` recolors me and `adaptToColor:` lets a skin recolor me when the setting allows it.
 
 ## Examples
 
@@ -14,7 +14,8 @@ ToImage scriptImageSources.
 
 ## Design Rationale
 
-- I keep the source and the inner element apart. The source is what clients gave and can give again (`sourceImage`), for example to build a new image from the same source instead of moving me to another parent. The inner element is a private conversion: a `Form` becomes an element with a `BlImageBackground`, an SVG string becomes the element built by `BlSvgConverter`, and any other object becomes `asElement`. I tag the inner element with an id (`ToImage class>>formInnerImageId`, `svgInnerImageId`, `unknownInnerImageId`) so that `innerFormImage` and `innerSvgImage` know what they hold.
+- I keep the source and the inner element apart. The source is what clients gave and can give again (`sourceImage`), for example to build a new image from the same source instead of moving me to another parent. The inner element is a private conversion: a `Form` becomes a `BlImageElement`, an SVG string becomes the element built by `BlSvgConverter`, and any other object becomes `asElement`. I tag the inner element with an id (`ToImage class>>formInnerImageId`, `svgInnerImageId`, `unknownInnerImageId`) so that `innerFormImage` and `innerSvgImage` know what they hold.
+- A form keeps its extent by default (`BlImageFit none`), because most forms are icons. With another `fit:`, such as `BlImageFit contain`, it takes the width and the height that are given to me, and chooses the one that is not given.
 - Setting the same source again does nothing, so skins and widgets can send `innerImage:` on each update without rebuilding the element.
 - Recoloring depends on the kind of source. An SVG image colors its leaf elements. A form is replaced by a copy with the new color and the alpha of the original, so its shape stays. Skins send `adaptToColor:` when the foreground changes (hovered, pressed, disabled); it recolors SVG images but leaves forms alone unless the `allowFormColorChange` setting (Toplo settings, off by default) is on, since most forms are colored pictures rather than glyphs.
 - I prevent mouse events on my children, so that a click on the picture targets me: widgets that contain me (buttons, menu items) see me as a leaf.
@@ -29,6 +30,7 @@ I am mutable: `innerImage:` replaces my child, and colors replace or change the 
 
 ## Implementation Notes
 
+- A scaled form matches me, and my frame layout gives no size to such a child when I fit my content. This is why `onMeasure:` asks the form its extent first.
 - A form gives me its extent, but an SVG inner element matches its parent while I fit my content: give me an extent (`extent: 32 @ 32`) when I show an SVG image, or I have none.
 - An element given as a source is used as my child, not copied, and its id is replaced by `#unknown`.
 - Recoloring a form goes through `innerImage:`, so `sourceImage` then answers the recolored copy and the original form is lost. This is a known issue.
@@ -41,7 +43,8 @@ Class {
 		'innerImage',
 		'loader',
 		'innerImageColor',
-		'sourceImage'
+		'sourceImage',
+		'fit'
 	],
 	#classVars : [
 		'AllowFormColorChange'
@@ -177,9 +180,13 @@ ToImage >> convertedAsInnerImage: aSource [
 				  id: self svgInnerImageId;
 				  yourself ]
 		  ifFalse: [
-			  aSource asElement id: (aSource isForm
-					   ifTrue: [ self formInnerImageId ]
-					   ifFalse: [ self unknownInnerImageId ]) ]
+			  aSource isForm
+				  ifTrue: [
+					  BlImageElement new
+						  image: aSource;
+						  id: self formInnerImageId;
+						  yourself ]
+				  ifFalse: [ aSource asElement id: self unknownInnerImageId ] ]
 ]
 
 { #category : #initialization }
@@ -203,6 +210,20 @@ ToImage >> errorInnerSvgElementNotFound [
 	"Raise a NotFound exception."
 
 	NotFound signalFor: self
+]
+
+{ #category : #accessing }
+ToImage >> fit [
+
+	^ fit
+]
+
+{ #category : #accessing }
+ToImage >> fit: aBlImageFit [
+	"Choose how a form is scaled, for example with `BlImageFit contain`. By default it is `BlImageFit none`, so a form keeps its extent. It has no effect on the other kinds of sources."
+
+	fit := aBlImageFit.
+	self updateFormFit
 ]
 
 { #category : #'inner accessing' }
@@ -261,6 +282,7 @@ ToImage >> initialize [
 
 	super initialize.
 	self fitContent.
+	fit := BlImageFit none.
 	innerImage := self defaultInnerImage.
 	self addChild: innerImage.
 	" I ** must be ** considered as a leaf of a UI element tree. Otherwise, click may not work on me. This is why my children are not allowed to manage mouse events. Related to https://github.com/plantec/Toplo/issues/41"
@@ -279,7 +301,7 @@ ToImage >> innerForm [
 ToImage >> innerFormImage [
 	"Convenience method that returns nil if the request makes no sense or if there is no form."
 
-	^ self innerImage background formImage
+	^ self innerImage id = self formInnerImageId ifTrue: [ self innerImage image ]
 ]
 
 { #category : #'inner accessing' }
@@ -304,23 +326,21 @@ ToImage >> innerImage: anImage [
 	sourceImage = anImage ifTrue: [ ^ self ].
 	sourceImage := anImage.
 	innerImageColor := nil.
-	innerImage := sourceImage
-		              ifNotNil: [ :srcIm |
-		              self convertedAsInnerImage: srcIm ]
-		              ifNil: [ self defaultInnerImage ].
+	innerImage := sourceImage ifNotNil: [ :srcIm | self convertedAsInnerImage: srcIm ] ifNil: [ self defaultInnerImage ].
 	self removeChildren.
 	self addChild: innerImage.
 
 	innerImage constraintsDo: [ :c |
-			c frame horizontal alignCenter.
-			c frame vertical alignCenter ].
+		c frame horizontal alignCenter.
+		c frame vertical alignCenter ].
 
+	self updateFormFit.
 	innerImage id ifNotNil: [ :id |
-			id asSymbol = self svgInnerImageId ifTrue: [
-					innerImage matchParent.
-					innerImage withAllChildrenBreadthFirstDo: [ :child |
-						child clipChildren: false.
-						child constraints ignoreByLayout ] ] ]
+		id asSymbol = self svgInnerImageId ifTrue: [
+			innerImage matchParent.
+			innerImage withAllChildrenBreadthFirstDo: [ :child |
+				child clipChildren: false.
+				child constraints ignoreByLayout ] ] ]
 ]
 
 { #category : #'inner accessing' }
@@ -357,10 +377,27 @@ ToImage >> innerSvgImageColor: aColor [
 		ifNone: [  ]
 ]
 
+{ #category : #testing }
+ToImage >> isFormScaled [
+
+	^ self innerFormImage isNotNil and: [ fit ~= BlImageFit none ]
+]
+
 { #category : #'private loading' }
 ToImage >> isLoading [
 
 	^ loader isNotNil
+]
+
+{ #category : #layout }
+ToImage >> onMeasure: anExtentMeasurementSpec [
+	"A scaled form takes the width and the height that are given to me, and chooses the one that is not given. I ask its extent first, because my layout gives no size to a child that matches me when I fit my content."
+
+	| spec |
+	self isFormScaled ifFalse: [ ^ super onMeasure: anExtentMeasurementSpec ].
+	spec := anExtentMeasurementSpec min: self minExtent max: self maxExtent.
+	self layout measureChildWithMargins: innerImage parentSpec: spec.
+	super onMeasure: (BlExtentMeasurementSpec exact: ((spec extentFor: innerImage measuredExtent + self padding extent) max: self minExtent))
 ]
 
 { #category : #rotation }
@@ -394,6 +431,15 @@ ToImage >> terminateLoader [
 ToImage >> unknownInnerImageId [
 
 	^ self class unknownInnerImageId
+]
+
+{ #category : #'private - conversion' }
+ToImage >> updateFormFit [
+	"A form that keeps its extent gives it to me. A scaled form matches me."
+
+	self innerFormImage ifNil: [ ^ self ].
+	innerImage fit: fit.
+	self isFormScaled ifTrue: [ innerImage matchParent ] ifFalse: [ innerImage fitContent ]
 ]
 
 { #category : #'inner accessing' }

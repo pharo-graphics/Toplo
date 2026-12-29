@@ -53,8 +53,9 @@ ToSkinStateQueue >> enqueueIntrinsicStateFor: anElement [
 
 	intrinsicState enqueued ifTrue: [ ^ self ].
 	installState ifNil: [ ^ self ].
-	self enqueueState: intrinsicState for: anElement.
-	intrinsicState enqueued: true
+	"Flag it first: the pulse can apply it, and remove the flag, as soon as it is enqueued"
+	intrinsicState enqueued: true.
+	self enqueueState: intrinsicState for: anElement
 ]
 
 { #category : #adding }

@@ -91,3 +91,24 @@ ToSkinStateQueueTest >> testInitializeThroughAnElement [
 	self assert: q nextStates isNotNil.
 	self assert: q nextStates size isZero
 ]
+
+{ #category : #tests }
+ToSkinStateQueueTest >> testStatesChangedWithAPriorityLowerThanThePulse [
+	"The pulse interrupts the process that changes the element as soon as this process requests it"
+
+	| element events process priority |
+	element := self newElementInSpace.
+	events := OrderedCollection new.
+	element
+		addEventHandlerOn: ToDisabledSkinEvent do: [ events add: #disabled ];
+		addEventHandlerOn: ToEnabledSkinEvent do: [ events add: #enabled ].
+	process := Processor activeProcess.
+	priority := process priority.
+	process priority: self host pulseLoop processPriority - 1.
+	[
+		element disable.
+		space settle.
+		element enable.
+		space settle ] ensure: [ process priority: priority ].
+	self assert: events asArray equals: #( disabled enabled )
+]

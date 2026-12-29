@@ -21,7 +21,7 @@ ToPaneDivider exampleDefault
 
 ## Implementation Notes
 
-- The elements are resized even when the drag request is denied: only the divider events are not dispatched. This is a known issue.
+- The elements are resized in `dragElementsFromEvent:`, which runs only when the drag request is accepted: a denied request leaves them as they are.
 - In a left-to-right pane the delta is negated because `resizeBounds:by:onEvent:` subtracts the horizontal delta.
 "
 Class {
@@ -49,11 +49,9 @@ ToPaneDividerEventHandler >> dragDeltaFromEvent: anEvent [
 ]
 
 { #category : #'dnd handlers' }
-ToPaneDividerEventHandler >> dragEvent: anEvent [
+ToPaneDividerEventHandler >> dragElementsFromEvent: anEvent [
 
 	| firstTargetBounds secondTargetBounds dragDelta divider secondDragDelta |
-	anEvent consume.
-	super dragEvent: anEvent.
 	divider := anEvent currentTarget.
 	firstTargetBounds := globalSideStartBounds first copy.
 	secondTargetBounds := globalSideStartBounds second copy.
@@ -79,6 +77,14 @@ ToPaneDividerEventHandler >> dragEvent: anEvent [
 		by: secondDragDelta.
 
 	divider requestLayout
+]
+
+{ #category : #'dnd handlers' }
+ToPaneDividerEventHandler >> dragEvent: anEvent [
+	"Consume the event even when the drag is denied."
+
+	anEvent consume.
+	super dragEvent: anEvent
 ]
 
 { #category : #'dnd handlers' }

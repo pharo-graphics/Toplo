@@ -32,12 +32,9 @@ ToToggleButtonSkin >> disabledSkinEvent: anEvent [
 
 	super disabledSkinEvent: anEvent.
 	anEvent elementDo: [ :e |
-		e iconDo: [ :ic |
-			ic adaptToColor: (e valueOfTokenNamed: #'color-text-disabled') ].
-		e endElementDo: [ :ic |
-			(ic respondsTo: #adaptToColor:) ifTrue: [
-				ic adaptToColor: (e valueOfTokenNamed: #'color-text-disabled') ] ].
-		e background: (e valueOfTokenNamed: #'color-bg-container-disabled').
+		e iconDo: [ :ic | ic adaptToColor: (e valueOfTokenNamed: #'color-text-disabled') ].
+		e endElementDo: [ :ic | (ic respondsTo: #adaptToColor:) ifTrue: [ ic adaptToColor: (e valueOfTokenNamed: #'color-text-disabled') ] ].
+		e background: (e valueOfTokenNamed: (e isChecked ifTrue: [ #'color-primary-selection-disabled' ] ifFalse: [ #'color-bg-container-disabled' ])).
 		e labelDo: [ :lab |
 			lab foreground: (e valueOfTokenNamed: #'color-text-disabled').
 			lab applyStyle ] ]

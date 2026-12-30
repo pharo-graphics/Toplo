@@ -34,35 +34,22 @@ ToCheckableState >> checked [
 ToCheckableState >> checked: aBooleanOrIndeterminate onEvent: anEvent requestBefore: requestBefore [
 
 	| current req |
-
 	aBooleanOrIndeterminate ifNil: [ Error signal: 'nil not allowed' ].
-	(aBooleanOrIndeterminate isSymbol and: [
-		 owner allowIndeterminate not ]) ifTrue: [
-			Error signal:
-				'a symbol not allowed except when indeterminate is explicitly allowed ' ].
+	(aBooleanOrIndeterminate isSymbol and: [ owner allowIndeterminate not ]) ifTrue: [ Error signal: 'a symbol not allowed except when indeterminate is explicitly allowed ' ].
 	current := checked.
 
-	owner isDisabled ifTrue: [ ^ self ].
-	owner group ifNotNil: [ :grp |
-			(grp allowChangeWith: aBooleanOrIndeterminate forCheckable: owner)
-				ifFalse: [ ^ self ] ].
+	(owner isDisabled and: [ anEvent isNotNil ]) ifTrue: [ ^ self ].
+	owner group ifNotNil: [ :grp | (grp allowChangeWith: aBooleanOrIndeterminate forCheckable: owner) ifFalse: [ ^ self ] ].
 
 	owner checkableListElementDo: [ :l |
-			(l selectionMode isSingleSelection and: [
-				 aBooleanOrIndeterminate = false and: [ checked = true] ]) ifTrue: [
-				^ self ].
-			^ aBooleanOrIndeterminate = true
-				  ifTrue: [
-						  l selectedItem: owner ]
-				  ifFalse: [
-						  l deselectedItem: owner ] ].
+		(l selectionMode isSingleSelection and: [ aBooleanOrIndeterminate = false and: [ checked = true ] ]) ifTrue: [ ^ self ].
+		^ aBooleanOrIndeterminate = true ifTrue: [ l selectedItem: owner ] ifFalse: [ l deselectedItem: owner ] ].
 
 	requestBefore ifTrue: [
-			req := ToCheckableCheckRequestEvent new
-				       requestedAction: [
-					       self privateNotifyChecked: aBooleanOrIndeterminate onEvent: anEvent];
-				       yourself.
-			^ owner dispatchRequest: req ].
+		req := ToCheckableCheckRequestEvent new
+			       requestedAction: [ self privateNotifyChecked: aBooleanOrIndeterminate onEvent: anEvent ];
+			       yourself.
+		^ owner dispatchRequest: req ].
 	self privateNotifyChecked: aBooleanOrIndeterminate onEvent: anEvent
 ]
 

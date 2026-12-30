@@ -26,9 +26,9 @@ ToSwitchIconSkin >> disabledSkinEvent: anEvent [
 
 	anEvent elementDo: [ :e |
 		e updateHandleContent.
+		e firstMeasureDone ifTrue: [ e switch: e isChecked ].
 		e background: (e valueOfTokenNamed: #'switch-disabled-background').
-		e handle background:
-			(e valueOfTokenNamed: #'switch-handle-disabled-background') ]
+		e handle background: (e valueOfTokenNamed: #'switch-handle-disabled-background') ]
 ]
 
 { #category : #'event handling' }
@@ -104,5 +104,5 @@ ToSwitchIconSkin >> uncheckedSkinEvent: anEvent [
 		e updateHandleContent.
 		e background: (e valueOfTokenNamed: #'switch-unchecked-background').
 		" don't animate if the first measure is not done since the animation depends on size"
-		e firstMeasureDone ifTrue: [ self switchWithAnimation: e ] ]
+		(e firstMeasureDone and: [ e isEnabled ]) ifTrue: [ self switchWithAnimation: e ] ]
 ]

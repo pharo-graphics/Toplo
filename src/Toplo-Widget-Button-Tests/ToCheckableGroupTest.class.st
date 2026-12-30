@@ -83,6 +83,25 @@ ToCheckableGroupTest >> testCheck2 [
 ]
 
 { #category : #tests }
+ToCheckableGroupTest >> testCheckUnchecksDisabledButton [
+
+	| group disabledButton otherButton |
+	disabledButton := ToRadioButton new.
+	otherButton := ToRadioButton new.
+	group := ToCheckableGroup new.
+	group registerAll: {
+		disabledButton.
+		otherButton }.
+	disabledButton disable.
+
+	disabledButton checked: true.
+	self assert: group checkedList asArray equals: { disabledButton }.
+
+	otherButton checked: true.
+	self assert: group checkedList asArray equals: { otherButton }
+]
+
+{ #category : #tests }
 ToCheckableGroupTest >> testIndeterminateRaiseError [
 
 	| group btn |

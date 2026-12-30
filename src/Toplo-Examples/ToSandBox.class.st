@@ -9395,7 +9395,7 @@ ToSandBox class >> example_toTable1 [
 				 title: 'Name';
 				 key: 'name';
 				 dataIndex: 'name';
-				 sorterBlock: #name descending;
+				 sorterBlock: #name ascending;
 				 containerBuilder: [ :container :column |
 					 container background: (Color veryLightGray alpha: 0.2) ];
 				 minWidth: 50;
@@ -9445,7 +9445,7 @@ ToSandBox class >> example_toTableWithBuilder [
 				 title: 'Name';
 				 key: 'name';
 				 dataIndex: 'name';
-				 sorterBlock: #name descending;
+				 sorterBlock: #name ascending;
 				 yourself).
 			(ToTableColumn new
 				 key: 'methods';
@@ -9480,7 +9480,7 @@ ToSandBox class >> example_toTableWithSort [
 				 title: 'Name';
 				 key: 'name';
 				 dataIndex: 'name';
-				 sorterBlock: #name descending;
+				 sorterBlock: #name ascending;
 				 yourself).
 			(ToTableColumn new
 				 title: 'Number of methods';

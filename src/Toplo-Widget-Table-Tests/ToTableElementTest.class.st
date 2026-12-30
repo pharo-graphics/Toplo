@@ -135,3 +135,19 @@ ToTableElementTest >> testNumberOfColumn [
 	self assert: rows isNotEmpty.
 	rows do: [ :row | self assert: row children size equals: 2 ]
 ]
+
+{ #category : #tests }
+ToTableElementTest >> testSortRequestFollowsTheOrderOfTheColumn [
+
+	| column shownNames |
+	column := table columns first
+		          sorterBlock: #name ascending;
+		          yourself.
+	shownNames := [ table list dataSource asArray collect: [ :class | class name ] ].
+	column nextSort.
+	space deferAndSettle: [ table dispatchEvent: (ToTableColumnSortRequestEvent column: column) ].
+	self assert: shownNames value equals: shownNames value sorted.
+	column nextSort.
+	space deferAndSettle: [ table dispatchEvent: (ToTableColumnSortRequestEvent column: column) ].
+	self assert: shownNames value equals: shownNames value sorted reversed
+]

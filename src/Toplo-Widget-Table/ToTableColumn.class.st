@@ -328,9 +328,9 @@ ToTableColumn >> title: anObject [
 { #category : #sorting }
 ToTableColumn >> updateArrowOrientation: arrow [
 
-	self sortOrder = #ascending ifTrue: [ ^ arrow beDown ].
-	self sortOrder = #descending ifTrue: [ ^ arrow beUp ].
-	^ arrow beRight 
+	self sortOrder = #ascending ifTrue: [ ^ arrow beUp ].
+	self sortOrder = #descending ifTrue: [ ^ arrow beDown ].
+	^ arrow beRight
 ]
 
 { #category : #accessing }

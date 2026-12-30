@@ -806,9 +806,7 @@ ToBasicListElement >> sieveClass [
 { #category : #sorting }
 ToBasicListElement >> sort: aSortBlock [
 
-	self selecter
-		updateSelectionAfter: [ self dataAccessor sort: aSortBlock ]
-		withDataAccessor: self dataAccessor
+	self selecter updateSelectionAfter: [ self dataAccessor sort: aSortBlock ] withDataAccessor: self dataSource
 ]
 
 { #category : #'type-ahead' }
@@ -865,9 +863,7 @@ ToBasicListElement >> updateAllSelections [
 { #category : #'selection updating' }
 ToBasicListElement >> updateSelectionAfter: aValuable [
 
-	self selecter
-		updateSelectionAfter: aValuable
-		withDataAccessor: self dataAccessor.
+	self selecter updateSelectionAfter: aValuable withDataAccessor: self dataSource.
 	self postponeAction: [ self notifyDataSourceChanged ]
 ]
 

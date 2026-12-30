@@ -125,3 +125,29 @@ ToTreeTableElementTest >> testExpandWithSelectionBeforeExpandedWrapper [
 	self assert: selChangedEvent isNil.
 	self assert: tree selecter selectedIndexes equals: { 1 }
 ]
+
+{ #category : #tests }
+ToTreeTableElementTest >> testSortKeepsTheSelectionOfEqualItems [
+	"The items #A and #B have an equal child."
+
+	| column selectedPath |
+	space deferAndSettle: [
+		tree nodeManager childrenGetter: [ :dataItem | dataItem = #child ifTrue: [ #(  ) ] ifFalse: [ #( child ) ] ].
+		tree dataAccessor
+			removeAll;
+			addAll: #( B A ) ].
+	space deferAndSettle: [ tree list expandRoots ].
+	selectedPath := [ (tree dataSource pathOfIndex: tree selecter selectedIndex) asArray ].
+	space deferAndSettle: [ tree selecter selectOnlyIndex: 2 ].
+	self assert: selectedPath value equals: #( 1 1 ).
+	column := tree columns first
+		          sorterBlock: #yourself ascending;
+		          sortOrder: #ascending;
+		          yourself.
+	space deferAndSettle: [ tree dispatchEvent: (ToTableColumnSortRequestEvent column: column) ].
+	self assert: tree dataSource first dataItem equals: #A.
+	self assert: selectedPath value equals: #( 2 1 ).
+
+	space deferAndSettle: [ tree list sort: #yourself ascending ].
+	self assert: selectedPath value equals: #( 2 1 )
+]

@@ -124,3 +124,25 @@ ToMenuTest >> testDisableItemBeforeAdding [
 	self assert: item isDisabled.
 	self assert: n isDisabled
 ]
+
+{ #category : #tests }
+ToMenuTest >> testHorizontalMenuPaneMatchingItsParentKeepsItsOwnHeight [
+
+	| menuPane row |
+	menuPane := ToMenuPane horizontal
+		            addItem: (ToMenuItem new labelText: 'Item');
+		            vMatchParent;
+		            yourself.
+	row := BlElement new
+		       layout: BlLinearLayout horizontal;
+		       fitContent;
+		       addChildren: {
+			       menuPane.
+			       (BlElement new extent: 100 @ 100) };
+		       yourself.
+
+	space deferAndSettle: [ space root addChild: row ].
+
+	self assert: row height equals: 100.
+	self assert: menuPane height equals: menuPane items first height + menuPane padding height
+]

@@ -50,12 +50,14 @@ ToMenuPane >> applyConfiguration [
 	" just force the resizer of the secondary direction 
 	( vertical direction in case of an horizontal bar )"
 
+	| isHorizontal |
 	super applyConfiguration.
-	self itemList horizontal:
-		(self itemList isOrientable and: [ self isHorizontal ]).
+	isHorizontal := self itemList isOrientable and: [ self isHorizontal ].
+	(isHorizontal and: [ self isVMatchParent ]) ifTrue: [ self vFitContent ].
+	self itemList horizontal: isHorizontal.
 	self itemList constraintsDo: [ :c |
-			c linear vertical alignCenter.
-			c linear horizontal alignCenter ].
+		c linear vertical alignCenter.
+		c linear horizontal alignCenter ].
 	self itemList toConfiguration isScrollable: self isScrollable.
 	self itemList toConfiguration isFlowable: self isFlowable.
 	self itemList fitParent: self.

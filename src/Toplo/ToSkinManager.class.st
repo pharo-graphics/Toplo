@@ -4,7 +4,8 @@ Class {
 	#instVars : [
 		'skinStateQueue',
 		'newSkinRequested',
-		'installedSkin'
+		'installedSkin',
+		'installing'
 	],
 	#category : #'Toplo-Core-Skin'
 }
@@ -59,6 +60,7 @@ ToSkinManager >> initialize [
 	super initialize.
 
 	newSkinRequested := false.
+	installing := false.
 	installedSkin := ToUnknownSkin instance.
 	skinStateQueue := ToSkinStateQueue new
 ]
@@ -68,24 +70,25 @@ ToSkinManager >> installNewSkinIn: anElement [
 	" actually install the skin if requested "
 
 	newSkinRequested ifFalse: [ ^ self ].
-	" if my skin is unresolved here it means that I am in a recursive send of myself "
+	" if my skin is unresolved here it means that my last installation failed or is still running "
 	installedSkin isUnresolvedSkin ifTrue: [ ^ self ].
+	" the skin being installed can send me again, and the pulse of the space can interrupt the process that installs it "
+	installing ifTrue: [ ^ self ].
 
-	self uninstallSkinIn: anElement.
+	installing := true.
+	[
+		self uninstallSkinIn: anElement.
 
-	installedSkin := ToUnresolvedSkin instance.
-	(self skinToInstallIn: anElement) ifNotNil: [ :skin |
-		self installSkin: skin in: anElement ].
+		installedSkin := ToUnresolvedSkin instance.
+		(self skinToInstallIn: anElement) ifNotNil: [ :skin | self installSkin: skin in: anElement ].
 
-	" if my skin is still unresolved here it means that it is impossible to find the new skin "
-	installedSkin isUnresolvedSkin ifTrue: [ ToUnresolvedSkinError signal ].
+		" if my skin is still unresolved here it means that it is impossible to find the new skin "
+		installedSkin isUnresolvedSkin ifTrue: [ ToUnresolvedSkinError signal ].
 
-	" apply style here directly to benefit from the installer recursion protection
-	because  requestNewSkin may be sent during skin installation 
-	(in that case it it ignored) "
-	self applyEnqueuedStatesFor: anElement.
+		" apply style here directly to benefit from the installer recursion protection because requestNewSkin may be sent during skin installation (in that case it is ignored) "
+		self applyEnqueuedStatesFor: anElement.
 
-	newSkinRequested := false
+		newSkinRequested := false ] ensure: [ installing := false ]
 ]
 
 { #category : #'skin - installing / uninstalling' }

@@ -37,16 +37,39 @@ ToCheckboxTest >> testCheckUncheckStates [
 { #category : #tests }
 ToCheckboxTest >> testCheckedWhenDisabled [
 
-	| checked cb |
-	cb := ToCheckbox new.
-	checked := cb isChecked.
-	cb checked: checked not.
-	self deny: cb isChecked equals: checked.
+	{
+		ToCheckbox.
+		ToRadioButton.
+		ToToggleButton } do: [ :checkableClass |
+			| checkable |
+			checkable := checkableClass new.
+			checkable disable.
 
-	cb disable.
-	checked := cb isChecked.
-	cb checked: checked not.
-	self assert: cb isChecked equals: checked
+			checkable checked: true.
+			self assert: checkable isChecked.
+
+			checkable checked: false.
+			self deny: checkable isChecked ]
+]
+
+{ #category : #tests }
+ToCheckboxTest >> testClickWhenDisabled [
+
+	{
+		ToCheckbox.
+		ToRadioButton.
+		ToToggleButton } do: [ :checkableClass |
+			| checkable |
+			checkable := checkableClass new.
+			checkable disable.
+			space deferAndSettle: [ space root addChild: checkable ].
+
+			checkable eventSimulator click.
+			self deny: checkable isChecked.
+
+			checkable checked: true.
+			checkable eventSimulator click.
+			self assert: checkable isChecked ]
 ]
 
 { #category : #tests }
@@ -114,6 +137,22 @@ ToCheckboxTest >> testStartChecked [
 ]
 
 { #category : #tests }
+ToCheckboxTest >> testSwitchButtonShowsItsStateWhenDisabled [
+
+	| switchButton switchIcon |
+	switchButton := ToSwitchButton new.
+	switchButton disable.
+	space deferAndSettle: [ space root addChild: switchButton ].
+	switchIcon := switchButton icon.
+
+	space deferAndSettle: [ switchButton checked: true ].
+	self assert: switchIcon track position equals: switchIcon trackOnExpectedPosition.
+
+	space deferAndSettle: [ switchButton checked: false ].
+	self assert: switchIcon track position equals: switchIcon trackOffExpectedPosition
+]
+
+{ #category : #tests }
 ToCheckboxTest >> testSwitchToNextCheckStateOnClick [
 
 	| cb |
@@ -143,4 +182,20 @@ ToCheckboxTest >> testSwitchToNextCheckStateOnDoubleClick [
 
 	cb eventSimulator click.
 	self deny: cb checked
+]
+
+{ #category : #tests }
+ToCheckboxTest >> testToggleButtonShowsItsStateWhenDisabled [
+
+	| toggleButton uncheckedBackground |
+	toggleButton := ToToggleButton new.
+	toggleButton disable.
+	space deferAndSettle: [ space root addChild: toggleButton ].
+	uncheckedBackground := toggleButton background.
+
+	space deferAndSettle: [ toggleButton checked: true ].
+	self deny: toggleButton background equals: uncheckedBackground.
+
+	space deferAndSettle: [ toggleButton checked: false ].
+	self assert: toggleButton background equals: uncheckedBackground
 ]

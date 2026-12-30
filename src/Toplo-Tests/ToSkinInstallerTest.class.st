@@ -57,6 +57,18 @@ ToSkinInstallerTest >> testApplyOnWithRawSkin [
 ]
 
 { #category : #tests }
+ToSkinInstallerTest >> testInstallNewSkinInDuringInstallation [
+
+	| element skin |
+	element := ToElement new.
+	skin := ToReentrantSkinForTest new.
+	element defaultSkin: skin.
+	space deferAndSettle: [ space root addChild: element ].
+	self assert: element skinManager installedSkin identicalTo: skin.
+	self deny: element skinManager newSkinRequested
+]
+
+{ #category : #tests }
 ToSkinInstallerTest >> testInstallSkinInWithErrorNonAttachedInSpace [
 
 	| e newSkinRequested isThemeSkin |

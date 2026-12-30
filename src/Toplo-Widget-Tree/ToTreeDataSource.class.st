@@ -64,3 +64,18 @@ ToTreeDataSource >> roots [
 
 	^ self select: [ :w | w isRoot ]
 ]
+
+{ #category : #sorting }
+ToTreeDataSource >> sort: aSortBlock [
+	"Sort the roots. aSortBlock receives the data items of two roots.
+	The shown descendants of a root stay below it, in the same order."
+
+	| branches |
+	branches := OrderedCollection new.
+	self do: [ :wrapper |
+		wrapper isRoot ifTrue: [ branches add: OrderedCollection new ].
+		branches last add: wrapper ].
+	branches sort: [ :branch1 :branch2 | aSortBlock value: branch1 first dataItem value: branch2 first dataItem ].
+	self collection replaceFrom: 1 to: self size with: (branches flatCollect: [ :branch | branch ]).
+	self notifyUpdatedInterval: (1 to: self size)
+]

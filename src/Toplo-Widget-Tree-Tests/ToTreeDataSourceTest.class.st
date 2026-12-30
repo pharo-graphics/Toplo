@@ -63,3 +63,16 @@ ToTreeDataSourceTest >> testPathOfIndexWithEqualItems [
 	self assert: (tree dataSource pathOfIndex: tree dataSource size) asArray equals: #( 2 2 2 ).
 	self assertPathOfEachRowLeadsToTheRow
 ]
+
+{ #category : #'tests - sorting' }
+ToTreeDataSourceTest >> testSortKeepsTheDescendantsBelowTheirRoot [
+
+	| dataItems |
+	dataItems := #( #( 1 #( 9 8 ) ) #( 5 6 7 ) #( 3 ) ).
+	tree dataAccessor addAll: dataItems.
+	tree dataSource first expand.
+	tree dataSource third expand.
+	tree dataSource sort: [ :array1 :array2 | array1 size > array2 size ].
+	self assert: (tree dataSource asArray collect: [ :wrapper | wrapper dataItem ]) equals: #( #( 5 6 7 ) #( 1 #( 9 8 ) ) 1 #( 9 8 ) 9 8 #( 3 ) ).
+	self assertPathOfEachRowLeadsToTheRow
+]

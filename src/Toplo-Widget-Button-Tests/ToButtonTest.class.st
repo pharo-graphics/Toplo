@@ -97,9 +97,12 @@ ToButtonTest >> testClickWhenDisabled [
 
 	| but done |
 	but := ToButton new.
-	space deferAndSettle: [ but disable ].
 	done := 0.
-	but clickAction: [ done := done +1 ].
+	but clickAction: [ done := done + 1 ].
+	but disable.
+	space deferAndSettle: [ space root addChild: but ].
+
+	but eventSimulator click.
 	self assert: done equals: 0
 ]
 

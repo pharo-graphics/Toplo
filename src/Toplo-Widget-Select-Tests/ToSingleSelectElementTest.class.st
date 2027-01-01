@@ -256,6 +256,20 @@ ToSingleSelectElementTest >> testRemoveAll [
 ]
 
 { #category : #tests }
+ToSingleSelectElementTest >> testRemoveWhenItReceivesTheFocus [
+
+	| select |
+	select := ToSingleSelectElement new.
+	select addEventHandlerOn: BlFocusEvent do: [ select removeFromParent ].
+	space deferAndSettle: [ space root addChild: select ].
+
+	select eventSimulator mouseDown.
+	space settle.
+	self deny: select hasParent.
+	self assert: select currentPopupWindow isNil
+]
+
+{ #category : #tests }
 ToSingleSelectElementTest >> testSelectIsAsHighAsAButton [
 
 	| select button |

@@ -36,6 +36,35 @@ ToBeeThemeTest >> testDefaultButtonSkin [
 ]
 
 { #category : #tests }
+ToBeeThemeTest >> testLabelEnabledAgainGetsItsColorBack [
+
+	| label danger |
+	label := ToLabel text: 'Hello'.
+	danger := ToLabel text: 'Hello'.
+	danger addStamp: #danger.
+	space deferAndSettle: [
+		space root addChildren: {
+			label.
+			danger } ].
+	space deferAndSettle: [ space root childrenDo: [ :widget | widget disable ] ].
+	space deferAndSettle: [ space root childrenDo: [ :widget | widget enable ] ].
+
+	self assertCollection: (label text attributesAt: 1) includesAll: { (BlTextForegroundDefaultAttribute paint: (label valueOfTokenNamed: #'color-text')) }.
+	self assertCollection: (danger text attributesAt: 1) includesAll: { (BlTextForegroundDefaultAttribute paint: (danger valueOfTokenNamed: #'color-error')) }
+]
+
+{ #category : #tests }
+ToBeeThemeTest >> testPrimaryButtonGivesItsColorToItsLabel [
+
+	| button |
+	button := ToButton labelText: 'Hello'.
+	button addStamp: #primary.
+	space deferAndSettle: [ space root addChild: button ].
+
+	self assertCollection: (button label text attributesAt: 1) includesAll: { (BlTextForegroundDefaultAttribute paint: (button valueOfTokenNamed: #'color-text-light-solid')) }
+]
+
+{ #category : #tests }
 ToBeeThemeTest >> testSpaceRoot [
 
 	| theme e |
@@ -67,6 +96,21 @@ ToBeeThemeTest >> testTokenGivesTheFontFamilyOfALabel [
 	space deferAndSettle: [ space root addChild: label ].
 
 	self assertCollection: (label text attributesAt: 1) includesAll: { (BlFontFamilyDefaultAttribute named: AeFontManager defaultCodeFontFamilyName) }
+]
+
+{ #category : #tests }
+ToBeeThemeTest >> testTokensGiveTheColorAndTheWeightOfALabel [
+
+	| label |
+	label := ToLabel text: 'Hello'.
+	label
+		addTokenNamed: #'color-text' withValue: Color red;
+		addTokenNamed: #'font-weight-attribute' withValue: BlFontWeightAttribute bold.
+	space deferAndSettle: [ space root addChild: label ].
+
+	self assertCollection: (label text attributesAt: 1) includesAll: {
+		(BlTextForegroundDefaultAttribute paint: Color red).
+		BlFontWeightAttribute bold }
 ]
 
 { #category : #tests }

@@ -61,6 +61,12 @@ ToBeeTheme class >> canBeDefault [
 ]
 
 { #category : #accessing }
+ToBeeTheme class >> defaultTokenProperties [
+
+	^ super defaultTokenProperties copyWith: (ToTokenProperty name: #'font-weight-attribute' value: (BlFontWeightAttribute weight: 600))
+]
+
+{ #category : #accessing }
 ToBeeTheme class >> label [ 
 
 	^ 'Bee'
@@ -373,13 +379,23 @@ ToBeeTheme >> declareIconInLabeledIconRules [
 ]
 
 { #category : #'rules declaring - label' }
+ToBeeTheme >> declareLabelColor: aColorToken for: aStyleSelector [
+
+	self select: aStyleSelector style: [
+		{
+			ToInstallSkinEvent.
+			ToEnabledSkinEvent } do: [ :eventClass |
+				self when: eventClass supplement: (self property: #'text-attributes-with-builder') with: [ :e | e textAttributesBuilder foreground: (e valueOfTokenNamed: aColorToken) ] ] ]
+]
+
+{ #category : #'rules declaring - label' }
 ToBeeTheme >> declareLabelRules [
 	" label  rules"
 
 	self select: ToLabel asTypeSelector style: [
 		self write: (self property: #'text-attributes-with-builder') with: [ :e |
 			e textAttributesBuilder
-				weight: (e valueOfTokenNamed: #'font-weight-strong');
+				attribute: (e valueOfTokenNamed: #'font-weight-attribute');
 				defaultFontName: (e valueOfTokenNamed: #'font-name');
 				defaultFontSize: (e valueOfTokenNamed: #'font-size');
 				lineSpacing: (e valueOfTokenNamed: #'line-height');
@@ -422,47 +438,15 @@ ToBeeTheme >> declareLabelRules [
 					lineSpacing: (e valueOfTokenNamed: #'line-height-H5');
 					yourself ] ].
 
-		self select: #default asStampSelector style: [
-			self supplement: (self property: #'text-attributes-with-builder') with: [ :e |
-				e textAttributesBuilder
-					foreground: (e valueOfTokenNamed: #'color-text');
-					yourself ] ].
-
-		self select: #danger asStampSelector style: [
-			self supplement: (self property: #'text-attributes-with-builder') with: [ :e |
-				e textAttributesBuilder
-					foreground: (e valueOfTokenNamed: #'color-error');
-					yourself ] ].
-
-		self select: #link asStampSelector style: [
-			self supplement: (self property: #'text-attributes-with-builder') with: [ :e |
-				e textAttributesBuilder
-					foreground: (e valueOfTokenNamed: #'color-link');
-					yourself ] ].
-
-		self select: #primary asStampSelector style: [
-			self supplement: (self property: #'text-attributes-with-builder') with: [ :e |
-				e textAttributesBuilder
-					foreground: (e valueOfTokenNamed: #'color-text-light-solid');
-					yourself ] ].
-
-		self select: #secondary asStampSelector style: [
-			self supplement: (self property: #'text-attributes-with-builder') with: [ :e |
-				e textAttributesBuilder
-					foreground: (e valueOfTokenNamed: #'color-text-secondary');
-					yourself ] ].
-
-		self select: #success asStampSelector style: [
-			self supplement: (self property: #'text-attributes-with-builder') with: [ :e |
-				e textAttributesBuilder
-					foreground: (e valueOfTokenNamed: #'color-success');
-					yourself ] ].
-
-		self select: #warning asStampSelector style: [
-			self supplement: (self property: #'text-attributes-with-builder') with: [ :e |
-				e textAttributesBuilder
-					foreground: (e valueOfTokenNamed: #'color-warning');
-					yourself ] ] ]
+		"A button gives its color to its label"
+		self declareLabelColor: #'color-text' for: (self withParent: self buttonSelector) not.
+		self declareLabelColor: #'color-text' for: #default asStampSelector.
+		self declareLabelColor: #'color-error' for: #danger asStampSelector.
+		self declareLabelColor: #'color-link' for: #link asStampSelector.
+		self declareLabelColor: #'color-text-light-solid' for: #primary asStampSelector.
+		self declareLabelColor: #'color-text-secondary' for: #secondary asStampSelector.
+		self declareLabelColor: #'color-success' for: #success asStampSelector.
+		self declareLabelColor: #'color-warning' for: #warning asStampSelector ]
 ]
 
 { #category : #'rules declaring - button - private' }

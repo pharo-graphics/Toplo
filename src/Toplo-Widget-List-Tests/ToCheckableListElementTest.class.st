@@ -333,3 +333,18 @@ ToCheckableListElementTest >> testInfiniteItemWidth [
 	space deferAndSettle: [ bar useInfiniteLayout: true ].
 	self itemWidth
 ]
+
+{ #category : #tests }
+ToCheckableListElementTest >> testSortBeforeARemovalInTheSameFrameKeepsTheCheckedItem [
+
+	| items |
+	items := #( 'First' 'Second' 'Third' ) collect: [ :text | ToCheckbox labelText: text ].
+	space deferAndSettle: [ bar dataAccessor addAll: items ].
+	space deferAndSettle: [ items first checked: true ].
+	space deferAndSettle: [
+		bar sort: [ :item1 :item2 | (items indexOf: item1) >= (items indexOf: item2) ].
+		bar dataAccessor removeAt: 1 ].
+	self assertCollection: bar selecter selectedIndexes hasSameElements: #( 2 ).
+	self assert: items first isChecked.
+	self deny: items second isChecked
+]

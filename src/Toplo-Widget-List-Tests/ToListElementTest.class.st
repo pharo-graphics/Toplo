@@ -1223,6 +1223,48 @@ ToListElementTest >> testSelectionWithTwoNodes [
 	self assert: l selecter selectedIndexes equals: { 2 }
 ]
 
+{ #category : #'tests - sorting' }
+ToListElementTest >> testSortAfterTheItemsAreReplacedInTheSameFrame [
+
+	| list |
+	list := self openListOf: (1 to: 10).
+	space deferAndSettle: [ list selecter selectOnlyIndex: 9 ].
+	space deferAndSettle: [
+		list dataAccessor
+			removeAll;
+			addAll: #( 3 1 2 ).
+		list sort: #yourself ascending ].
+	self assert: list dataAccessor asArray equals: #( 1 2 3 ).
+	self assertEmpty: list selecter selectedIndexes
+]
+
+{ #category : #'tests - sorting' }
+ToListElementTest >> testSortAfterTheSelectedItemMovesInTheSameFrame [
+
+	| list |
+	list := self openListOf: #( 2 1 ).
+	space deferAndSettle: [ list selecter selectOnlyIndex: 1 ].
+	space deferAndSettle: [
+		list dataAccessor addFirst: 3.
+		list sort: #yourself ascending ].
+	self assert: list dataAccessor asArray equals: #( 1 2 3 ).
+	self assert: list selecter selectedIndex equals: 2
+]
+
+{ #category : #'tests - sorting' }
+ToListElementTest >> testSortKeepsTheSelectedItemAmongEqualItems [
+
+	| list selectedItem |
+	selectedItem := 1 -> 1.
+	list := self openListOf: {
+		        (2 -> 1).
+		        (1 -> 1).
+		        selectedItem }.
+	space deferAndSettle: [ list selecter selectOnlyIndex: 3 ].
+	space deferAndSettle: [ list sort: #key ascending ].
+	self assert: (list dataAccessor at: list selecter selectedIndex) identicalTo: selectedItem
+]
+
 { #category : #'test selection - mode' }
 ToListElementTest >> testUnselectableSelectionModel [
 

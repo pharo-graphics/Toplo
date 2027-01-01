@@ -42,6 +42,23 @@ ToSingleSelectElementTest >> testAddRemoveOneStringData [
 ]
 
 { #category : #tests }
+ToSingleSelectElementTest >> testArrowPointsDownWhenClosed [
+
+	| select |
+	select := ToSingleSelectElement new.
+	space deferAndSettle: [ space root addChild: select ].
+	self assert: select endContainer icon isDown.
+
+	select eventSimulator click.
+	space settle.
+	self assert: select endContainer icon isUp.
+
+	select eventSimulator click.
+	space settle.
+	self assert: select endContainer icon isDown
+]
+
+{ #category : #tests }
 ToSingleSelectElementTest >> testNoSelectedData [
 
 	| cb d |

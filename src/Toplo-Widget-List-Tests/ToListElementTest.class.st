@@ -259,9 +259,31 @@ ToListElementTest >> testDisable [
 
 	space deferAndSettle: [ l disable ].
 	self assert: l isDisabled.
-	self assert: l selectionModel isEmpty.
+	self assert: l selectionModel selectedIndexes equals: { 2 }.
 	self assert: l secondarySelectionModel isEmpty.
 	l nodeContainersDo: [ :container | self assert: container isDisabled ]
+]
+
+{ #category : #'test node - enablement' }
+ToListElementTest >> testDisabledListKeepsItsSelection [
+
+	| list |
+	list := self openListOf: #( 1 2 3 ).
+	space deferAndSettle: [ list selecter selectOnlyIndex: 2 ].
+	space deferAndSettle: [ list disable ].
+	self assert: list selectionModel selectedIndexes equals: { 2 }.
+
+	list nodeContainers first eventSimulator click.
+	list eventSimulator keyPress: KeyboardKey down.
+	self deny: list hasFocus.
+	self assert: list selectionModel selectedIndexes equals: { 2 }.
+
+	space deferAndSettle: [ list enable ].
+	self assert: list selectionModel selectedIndexes equals: { 2 }.
+
+	list requestFocus.
+	list eventSimulator keyPress: KeyboardKey down.
+	self assert: list selectionModel selectedIndexes equals: { 3 }
 ]
 
 { #category : #'test selection - mode' }
@@ -578,20 +600,20 @@ ToListElementTest >> testEnable [
 	l := ToListElement new.
 	space deferAndSettle: [
 		l matchParent.
-		l dataAccessor addAll: { #A. #B. #C } .
-		l selecter selectOneMoreIndex: 2 .
-		l secondarySelecter selectOneMoreIndex: 3 .
+		l dataAccessor addAll: { #A. #B. #C }.
+		l selecter selectOneMoreIndex: 2.
+		l secondarySelecter selectOneMoreIndex: 3.
 		l disable.
 		space root addChild: l ].
 	self assert: l isDisabled.
-	self assert: l selectionModel isEmpty.
+	self assert: l selectionModel selectedIndexes equals: { 2 }.
 	self assert: l secondarySelectionModel isEmpty.
 
 	l nodeContainersDo: [ :container | self assert: container isDisabled ].
 
 	space deferAndSettle: [ l enable ].
 	self assert: l isEnabled.
-	self assert: l selectionModel isEmpty.
+	self assert: l selectionModel selectedIndexes equals: { 2 }.
 	self assert: l secondarySelectionModel isEmpty.
 	l nodeContainersDo: [ :container | self deny: container isDisabled ]
 ]

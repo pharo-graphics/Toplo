@@ -335,6 +335,7 @@ ToTableElement >> updateHeaderCheckboxForListSelection: aCheckbox [
 { #category : #'event handling' }
 ToTableElement >> updateListSelectionFromHeaderCheckbox: aCheckbox [
 
+	list isDisabled ifTrue: [ ^ self ].
 	(aCheckbox isIndeterminate or: [ aCheckbox isChecked not ])
 		ifTrue: [ list selecter selectAll ]
 		ifFalse: [ list selecter deselectAll ]

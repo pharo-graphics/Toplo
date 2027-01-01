@@ -200,7 +200,7 @@ ToListElementWithFiniteInnerElementTest >> testDisable [
 
 	space deferAndSettle: [ l disable ].
 	self assert: l isDisabled.
-	self assert: l selectionModel isEmpty.
+	self assert: l selectionModel selectedIndexes equals: { 2 }.
 	self assert: l secondarySelectionModel isEmpty.
 	l nodeContainersDo: [ :container | self assert: container isDisabled ]
 ]
@@ -522,13 +522,13 @@ ToListElementWithFiniteInnerElementTest >> testEnable [
 	"Must be in a separate block to let layout process selection before disablement"
 	space deferAndSettle: [ l disable ].
 	self assert: l isDisabled.
-	self assert: l selectionModel isEmpty.
+	self assert: l selectionModel selectedIndexes equals: { 2 }.
 	self assert: l secondarySelectionModel isEmpty.
 	l nodeContainersDo: [ :container | self assert: container isDisabled ].
 
 	space deferAndSettle: [ l enable ].
 	self assert: l isEnabled.
-	self assert: l selectionModel isEmpty.
+	self assert: l selectionModel selectedIndexes equals: { 2 }.
 	self assert: l secondarySelectionModel isEmpty.
 	l nodeContainersDo: [ :container | self deny: container isDisabled ]
 ]

@@ -158,6 +158,15 @@ ToListSelecter >> disable [
 	self enabled: false
 ]
 
+{ #category : #'command application' }
+ToListSelecter >> dispatchSelectionChangedEventFor: aCommand [
+
+	element dispatchEvent: (selectionChangedEventClass new
+		 appliedCommand: aCommand;
+		 selectionOption: self selectionOption;
+		 yourself)
+]
+
 { #category : #accessing }
 ToListSelecter >> element [
 
@@ -235,6 +244,15 @@ ToListSelecter >> itemCount [
 	^ selectionModel itemCount
 ]
 
+{ #category : #operations }
+ToListSelecter >> moveSelectionTo: newIndexes [
+	"The item at each index is now at the index that newIndexes holds at the same place."
+
+	self addCommand: (ToSelectionMoveCommand new
+		 newIndexes: newIndexes;
+		 yourself)
+]
+
 { #category : #accessing }
 ToListSelecter >> multiple [
 
@@ -299,13 +317,9 @@ ToListSelecter >> onBasicCommandApplied: aCommand [
 	selectionChangedEventClass ifNil: [ ^ self ].
 
 	element dispatchEvent: (ToListSelectionCommandAppliedEvent new
-			 command: aCommand;
-			 yourself).
-
-	element dispatchEvent: (selectionChangedEventClass new
-			 appliedCommand: aCommand;
-			 selectionOption: self selectionOption;
-			 yourself)
+		 command: aCommand;
+		 yourself).
+	self dispatchSelectionChangedEventFor: aCommand
 ]
 
 { #category : #'command application' }
@@ -331,6 +345,14 @@ ToListSelecter >> onInstalledIn: anElement [
 { #category : #'command application' }
 ToListSelecter >> onSelectionCopyCommandApplied: aCommand [
 
+]
+
+{ #category : #'command application' }
+ToListSelecter >> onSelectionMoveCommandApplied: aCommand [
+	"The same items are still selected. So I do not send the event of the applied commands, for which a checkable list checks its items again."
+
+	selectionChangedEventClass ifNil: [ ^ self ].
+	self dispatchSelectionChangedEventFor: aCommand
 ]
 
 { #category : #'command application' }
@@ -654,11 +676,12 @@ ToListSelecter >> updateSelection [
 
 { #category : #operations }
 ToListSelecter >> updateSelectionAfter: aValuable withDataAccessor: aDataAccessor [
+	"Keep the same items selected after aValuable, which changes the order of the items but does not add or remove any of them."
 
-	| selection |
-	selection := self selectedIndexesCollect: [ :idx |
-		             aDataAccessor at: idx ].
+	| previousItems indexesByItem |
+	previousItems := aDataAccessor asArray.
 	aValuable value.
-	self selectOnlyIndexes:
-		(selection collect: [ :dataItem | aDataAccessor indexOf: dataItem ])
+	indexesByItem := IdentityDictionary new.
+	aDataAccessor asArray withIndexDo: [ :item :index | (indexesByItem at: item ifAbsentPut: [ OrderedCollection new ]) add: index ].
+	self moveSelectionTo: (previousItems collect: [ :item | (indexesByItem at: item) removeFirst ])
 ]

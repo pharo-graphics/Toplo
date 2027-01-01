@@ -22,6 +22,12 @@ ToTreeDataSource >> itemsAtPath: aPath [
 	^ items
 ]
 
+{ #category : #sorting }
+ToTreeDataSource >> itemsToSort [
+
+	^ self roots asArray
+]
+
 { #category : #accessing }
 ToTreeDataSource >> pathOfIndex: index [
 	"Answer the index of each node among its siblings, from the root down to the node at index.
@@ -46,6 +52,18 @@ ToTreeDataSource >> pathOfIndex: index [
 	^ path
 ]
 
+{ #category : #sorting }
+ToTreeDataSource >> reorder: someRoots [
+	"The shown descendants of a root stay below it, in the same order."
+
+	| branches currentBranch |
+	branches := IdentityDictionary new.
+	self do: [ :wrapper |
+		wrapper isRoot ifTrue: [ currentBranch := branches at: wrapper put: OrderedCollection new ].
+		currentBranch add: wrapper ].
+	super reorder: (someRoots flatCollect: [ :root | branches at: root ])
+]
+
 { #category : #accessing }
 ToTreeDataSource >> rootAt: index [
 
@@ -67,15 +85,7 @@ ToTreeDataSource >> roots [
 
 { #category : #sorting }
 ToTreeDataSource >> sort: aSortBlock [
-	"Sort the roots. aSortBlock receives the data items of two roots.
-	The shown descendants of a root stay below it, in the same order."
+	"Sort the roots. aSortBlock receives the data items of two roots."
 
-	| branches |
-	branches := OrderedCollection new.
-	self do: [ :wrapper |
-		wrapper isRoot ifTrue: [ branches add: OrderedCollection new ].
-		branches last add: wrapper ].
-	branches sort: [ :branch1 :branch2 | aSortBlock value: branch1 first dataItem value: branch2 first dataItem ].
-	self collection replaceFrom: 1 to: self size with: (branches flatCollect: [ :branch | branch ]).
-	self notifyUpdatedInterval: (1 to: self size)
+	self reorder: (self itemsToSort sort: [ :root1 :root2 | aSortBlock value: root1 dataItem value: root2 dataItem ])
 ]

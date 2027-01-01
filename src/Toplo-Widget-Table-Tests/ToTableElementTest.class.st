@@ -204,6 +204,13 @@ ToTableElementTest >> testSortRequestOfASecondColumnSortsByThisColumnFirst [
 ]
 
 { #category : #tests }
+ToTableElementTest >> testStopUsingCheckboxesNeverUsed [
+
+	table useCheckbox: false.
+	self deny: table list useCheckbox
+]
+
+{ #category : #tests }
 ToTableElementTest >> testThirdSortRequestGivesTheFirstOrderBack [
 
 	| column |

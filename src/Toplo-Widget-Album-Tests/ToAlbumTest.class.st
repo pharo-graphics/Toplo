@@ -16,6 +16,23 @@ ToAlbumTest >> testFocusGoesToTheEditor [
 ]
 
 { #category : #tests }
+ToAlbumTest >> testNewStylerReplacesTheFormerOne [
+
+	| album styler requests |
+	requests := OrderedCollection new.
+	styler := BlTextStyler new.
+	styler whenAnnouncement: BlStylerTextStyleRequested send: #add: to: requests.
+	album := ToAlbum new.
+	album
+		styler: BlTextStyler new;
+		styler: styler.
+	requests removeAll.
+	album requestTextStyle.
+
+	self assert: requests size equals: 1
+]
+
+{ #category : #tests }
 ToAlbumTest >> testWithEditsFeedback [
 
 	| a |

@@ -88,6 +88,22 @@ ToBeeThemeTest >> testSpaceRoot [
 ]
 
 { #category : #tests }
+ToBeeThemeTest >> testTextGetsItsLookFromTheTokens [
+
+	| album attributes |
+	album := ToAlbum new.
+	album text: 'Hello' asRopedText.
+	space deferAndSettle: [ space root addChild: album ].
+	space deferAndSettle: [ album text: 'World' asRopedText ].
+
+	attributes := album text attributesAt: 1.
+	self assertCollection: attributes includesAll: {
+		(BlTextForegroundDefaultAttribute paint: (album valueOfTokenNamed: #'color-text')).
+		(BlFontSizeDefaultAttribute size: (album valueOfTokenNamed: #'font-size')).
+		(BlFontFamilyDefaultAttribute named: (album valueOfTokenNamed: #'font-name')) }
+]
+
+{ #category : #tests }
 ToBeeThemeTest >> testTokenGivesTheFontFamilyOfALabel [
 
 	| label |

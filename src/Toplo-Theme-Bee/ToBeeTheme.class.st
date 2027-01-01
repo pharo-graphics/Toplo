@@ -668,16 +668,22 @@ ToBeeTheme >> declareTextButtonRules [
 ToBeeTheme >> declareTextPaneRules [
 
 	self select: (ToAlbum asTypeSelector exact: false) style: [
+		self select: #'code-editor' asStampSelector not style: [
+			self write: (self property: #'text-attributes-with-builder') with: [ :e |
+				e textAttributesBuilder
+					defaultFontName: (e valueOfTokenNamed: #'font-name');
+					defaultFontSize: (e valueOfTokenNamed: #'font-size');
+					lineSpacing: (e valueOfTokenNamed: #'line-height');
+					defaultForeground: (e valueOfTokenNamed: #'color-text');
+					yourself ] ].
 		self select: #placeholder asStampSelector style: [
-			self
-				write: (self property: #'text-attributes-with-builder')
-				with: [ :e | 
-					e textAttributesBuilder
-						weight: (e valueOfTokenNamed: #'font-weight-strong');
-						defaultFontSize: 28;
-						foreground: Color lightGray lighter;
-						lineSpacing: (e valueOfTokenNamed: #'line-height');
-						yourself ] ] ]
+			self write: (self property: #'text-attributes-with-builder') with: [ :e |
+				e textAttributesBuilder
+					weight: (e valueOfTokenNamed: #'font-weight-strong');
+					defaultFontSize: 28;
+					foreground: Color lightGray lighter;
+					lineSpacing: (e valueOfTokenNamed: #'line-height');
+					yourself ] ] ]
 ]
 
 { #category : #initialization }

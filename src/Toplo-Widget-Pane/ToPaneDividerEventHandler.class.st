@@ -1,7 +1,7 @@
 "
 I am the event handler of a `ToPaneDivider`: I add to the drag the resizing of the two elements it separates. See `ToDividerEventHandler` for the drag requests and events.
 
-When the drag starts I remember the bounds of both elements, and each step resizes them from there. I also keep the divider in step with its pane: orientation, extent, and position of its elements.
+When the drag starts I remember the bounds of both elements, and each step resizes them from there. I also keep the divider in step with its pane: orientation, extent, and position and visibility of its elements.
 
 ## Examples
 
@@ -133,26 +133,27 @@ ToPaneDividerEventHandler >> elementAddedToParentEvent: anEvent [
 	| divider pane |
 	divider := anEvent currentTarget.
 	pane := divider parent.
-	
+
 	divider horizontal: pane isVertical.
 	additionalHandlers := OrderedCollection new.
 	additionalHandlers add: pane -> (BlEventHandler
-			 on: BlElementExtentChangedEvent
-			 do: [ divider requestLayout ]).
+		 on: BlElementExtentChangedEvent
+		 do: [ divider requestLayout ]).
 	additionalHandlers add: pane -> (BlEventHandler
-			 on: ToLayoutOrientationChangedEvent
-			 do: [ divider horizontal: pane isVertical ]).
-	additionalHandlers add:
-		divider firstResizedElement -> (BlEventHandler
-			 on: BlElementPositionChangedEvent
-			 do: [ divider requestLayout ]).
-	additionalHandlers add:
-		divider secondResizedElement -> (BlEventHandler
-			 on: BlElementPositionChangedEvent
-			 do: [ divider requestLayout ]).
+		 on: ToLayoutOrientationChangedEvent
+		 do: [ divider horizontal: pane isVertical ]).
+	{
+		divider firstResizedElement.
+		divider secondResizedElement } do: [ :element |
+			additionalHandlers add: element -> (BlEventHandler
+				 on: BlElementPositionChangedEvent
+				 do: [ divider requestLayout ]).
+			additionalHandlers add: element -> (BlEventHandler
+				 on: BlElementVisibilityChangedEvent
+				 do: [ divider updateVisibility ]) ].
 
-	additionalHandlers do: [ :assoc |
-		assoc key addEventHandler: assoc value ]
+	additionalHandlers do: [ :assoc | assoc key addEventHandler: assoc value ].
+	divider updateVisibility
 ]
 
 { #category : #'event handling' }

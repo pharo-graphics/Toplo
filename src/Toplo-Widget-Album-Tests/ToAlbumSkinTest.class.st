@@ -43,6 +43,29 @@ ToAlbumSkinTest >> testKeepTheColorsOfTheText [
 ]
 
 { #category : #tests }
+ToAlbumSkinTest >> testThemeChangeKeepsTheUndoHistory [
+
+	| album |
+	album := ToAlbum new
+		         extent: 100 @ 100;
+		         text: 'Hello' asRopedText;
+		         yourself.
+	space deferAndSettle: [ space root addChild: album ].
+	space deferAndSettle: [
+		album inserter
+			atEnd;
+			string: ' World';
+			insert ].
+	self assert: album text asString equals: 'Hello World'.
+
+	space deferAndSettle: [ space toTheme: ToRawDarkTheme new ].
+	space deferAndSettle: [ album editor undo ].
+
+	self assert: album text asString equals: 'Hello'.
+	self assertCollection: (album text attributesAt: 1) includesAll: { (BlTextForegroundDefaultAttribute paint: (album valueOfTokenNamed: #'color-text')) }
+]
+
+{ #category : #tests }
 ToAlbumSkinTest >> testUnfocusedSkinEvent [
 
 	| a1 a2 unfocusCount |

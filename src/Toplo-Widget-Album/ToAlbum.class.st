@@ -328,14 +328,6 @@ ToAlbum >> textChanged [
 		requestLayout
 ]
 
-{ #category : #'api - displaying' }
-ToAlbum >> toThemeInstalled [
-
-	self editor restoreText: self text.
-	super toThemeInstalled.
-
-]
-
 { #category : #accessing }
 ToAlbum >> useScrollbar [
 

@@ -82,20 +82,20 @@ ToCheckboxSkin >> installSkinEvent: anEvent [
 	super installSkinEvent: anEvent.
 
 	anEvent elementDo: [ :e |
-			e isMenuButton ifFalse: [
-					e hasLabel
-						ifTrue: [
-						e startInterspace: (e valueOfTokenNamed: #'button-interspace') ]
-						ifFalse: [ e startInterspace: 0 ].
-					(e hasEndElement and: [ e hasLabel ])
-						ifTrue: [
-						e endInterspace: (e valueOfTokenNamed: #'button-interspace') ]
-						ifFalse: [ e endInterspace: 0 ] ].
-			e icon:
-				(ToImage inner: (e valueOfTokenNamed: #'checkbox-unchecked-image')).
-			e icon extent: (e valueOfTokenNamed: #'checkable-icon-size').
-			e icon innerImageColor: (e valueOfTokenNamed: #'checkbox-color').
-			e border: BlBorder empty ]
+		e isMenuButton ifFalse: [
+			e hasLabel
+				ifTrue: [ e startInterspace: (e valueOfTokenNamed: #'button-interspace') ]
+				ifFalse: [ e startInterspace: 0 ].
+			(e hasEndElement and: [ e hasLabel ])
+				ifTrue: [ e endInterspace: (e valueOfTokenNamed: #'button-interspace') ]
+				ifFalse: [ e endInterspace: 0 ] ].
+		"I keep my icon when I am installed again, because Bloc makes a click only when the mouse down and the mouse up are on the same element."
+		e icon ifNil: [ e icon: ToImage new ].
+		e icon
+			innerImage: (self imageFor: e);
+			extent: (e valueOfTokenNamed: #'checkable-icon-size');
+			innerImageColor: (e valueOfTokenNamed: #'checkbox-color').
+		e border: BlBorder empty ]
 ]
 
 { #category : #'event handling' }
@@ -118,11 +118,4 @@ ToCheckboxSkin >> uncheckedSkinEvent: anEvent [
 		e icon
 			innerImage: (self imageFor: e);
 			innerImageColor: (e valueOfTokenNamed: #'checkbox-color') ]
-]
-
-{ #category : #'event handling' }
-ToCheckboxSkin >> uninstallSkinEvent: anEvent [
-
-	super uninstallSkinEvent: anEvent.
-	anEvent elementDo: [ :e | e icon: nil ]
 ]

@@ -18,13 +18,3 @@ ToRadioMenuItemSkin >> imageFor: aCheckable [
 		  ifFalse: [
 		  aCheckable valueOfTokenNamed: #'radio-unchecked-image' ]
 ]
-
-{ #category : #'event handling' }
-ToRadioMenuItemSkin >> installSkinEvent: anEvent [
-
-	super installSkinEvent: anEvent.
-	anEvent elementDo: [ :e |
-			e icon:
-				(ToImage inner: (e valueOfTokenNamed: #'radio-unchecked-image')).
-			e icon extent: (e valueOfTokenNamed: #'menu-icon-size') ]
-]

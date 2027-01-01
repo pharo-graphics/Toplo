@@ -73,6 +73,22 @@ ToCheckboxTest >> testClickWhenDisabled [
 ]
 
 { #category : #tests }
+ToCheckboxTest >> testClickWhenTheSkinChangesBetweenMouseDownAndMouseUp [
+
+	{
+		ToCheckbox.
+		ToRadioButton } do: [ :checkableClass |
+			| checkable |
+			checkable := checkableClass new.
+			space deferAndSettle: [ space root addChild: checkable ].
+
+			checkable icon eventSimulator mouseDown.
+			space deferAndSettle: [ checkable labelText: 'Pressed' ].
+			checkable icon eventSimulator mouseUp.
+			self assert: checkable isChecked ]
+]
+
+{ #category : #tests }
 ToCheckboxTest >> testHasNoBackground [
 
 	self assertHasNoBackgroundInAnyState: ToCheckbox new

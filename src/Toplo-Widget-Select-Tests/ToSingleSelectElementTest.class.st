@@ -42,6 +42,23 @@ ToSingleSelectElementTest >> testAddRemoveOneStringData [
 ]
 
 { #category : #tests }
+ToSingleSelectElementTest >> testArrowPointsDownWhenClosed [
+
+	| select |
+	select := ToSingleSelectElement new.
+	space deferAndSettle: [ space root addChild: select ].
+	self assert: select endContainer icon isDown.
+
+	select eventSimulator click.
+	space settle.
+	self assert: select endContainer icon isUp.
+
+	select eventSimulator click.
+	space settle.
+	self assert: select endContainer icon isDown
+]
+
+{ #category : #tests }
 ToSingleSelectElementTest >> testNoSelectedData [
 
 	| cb d |
@@ -236,6 +253,20 @@ ToSingleSelectElementTest >> testRemoveAll [
 	space deferAndSettle: [ cb popupDataAccessor removeAll ].
 	self assert: cb selecter selectedIndexes equals: {  }.
 	self assert: cb innerElement dataView children isEmpty
+]
+
+{ #category : #tests }
+ToSingleSelectElementTest >> testRemoveWhenItReceivesTheFocus [
+
+	| select |
+	select := ToSingleSelectElement new.
+	select addEventHandlerOn: BlFocusEvent do: [ select removeFromParent ].
+	space deferAndSettle: [ space root addChild: select ].
+
+	select eventSimulator mouseDown.
+	space settle.
+	self deny: select hasParent.
+	self assert: select currentPopupWindow isNil
 ]
 
 { #category : #tests }

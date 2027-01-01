@@ -9,10 +9,11 @@ Class {
 
 { #category : #'event handling' }
 ToElementInitializeEventHandler >> elementAddedToParentEvent: anEvent [
+	"A handler can remove my element while it is added, such as the popup window of a select element that is removed when it receives the focus."
 
 	| target |
 	target := anEvent currentTarget.
-	target parent isDisabled ifTrue: [ target enabled: false ]
+	target parentDo: [ :parent | parent isDisabled ifTrue: [ target enabled: false ] ]
 ]
 
 { #category : #'event handling' }

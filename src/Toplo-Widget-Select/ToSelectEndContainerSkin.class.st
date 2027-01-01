@@ -8,7 +8,7 @@ Class {
 ToSelectEndContainerSkin >> closedSkinEvent: anEvent [
 
 	super closedSkinEvent: anEvent.
-	anEvent elementDo: [ :e | e icon beUp ]
+	anEvent elementDo: [ :e | e icon beDown ]
 ]
 
 { #category : #'event handling' }
@@ -41,14 +41,13 @@ ToSelectEndContainerSkin >> installSkinEvent: anEvent [
 
 	super installSkinEvent: anEvent.
 	anEvent elementDo: [ :e |
-			e padding: (BlInsets horizontal: 5).
-			e middleContainer padding: (BlInsets horizontal: 5).
-			e icon ifNil: [
-					| image |
-					image := ToIconicArrowButton up.
-					image extent:
-						(e valueOfTokenNamed: #'iconic-arrow-breadth') asPoint.
-					e icon: image ] ]
+		e padding: (BlInsets horizontal: 5).
+		e middleContainer padding: (BlInsets horizontal: 5).
+		e icon ifNil: [
+			| image |
+			image := ToIconicArrowButton down.
+			image extent: (e valueOfTokenNamed: #'iconic-arrow-breadth') asPoint.
+			e icon: image ] ]
 ]
 
 { #category : #'event handling' }
@@ -63,7 +62,7 @@ ToSelectEndContainerSkin >> leftSkinEvent: anEvent [
 ToSelectEndContainerSkin >> openedSkinEvent: anEvent [
 
 	super openedSkinEvent: anEvent.
-	anEvent elementDo: [ :e | e icon beDown ]
+	anEvent elementDo: [ :e | e icon beUp ]
 ]
 
 { #category : #'event handling' }

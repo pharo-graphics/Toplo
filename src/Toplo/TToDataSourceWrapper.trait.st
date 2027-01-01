@@ -503,13 +503,8 @@ TToDataSourceWrapper >> removeFirst [
 TToDataSourceWrapper >> removeFirst: n [
 
 	| list |
-	list := self species new: n.
-	1
-		to: n
-		do:
-			[ : i | list
-				at: i
-				put: self removeFirst ].
+	list := self first: n.
+	self dataSource removeFirst: n.
 	^ list
 ]
 
@@ -529,14 +524,8 @@ TToDataSourceWrapper >> removeLast [
 TToDataSourceWrapper >> removeLast: n [
 
 	| list |
-	list := self species new: n.
-	n
-		to: 1
-		by: -1
-		do:
-			[ : i | list
-				at: i
-				put: self removeLast ].
+	list := self last: n.
+	self dataSource removeLast: n.
 	^ list
 ]
 
@@ -553,11 +542,7 @@ TToDataSourceWrapper >> replaceFrom: start to: stop with: replacement startingAt
 	replacementCollection. Answer the receiver. No range checks are
 	performed."
 
-	| index repOff |
-	repOff := repStart - start.
-	index := start - 1.
-	[ (index := index + 1) <= stop ] whileTrue: [
-		self at: index put: (replacement at: repOff + index) ]
+	self dataSource replaceFrom: start to: stop with: ((repStart to: repStart + stop - start) collect: [ :index | self newWrapperForDataItem: (replacement at: index) ])
 ]
 
 { #category : #'t - data source wrapper - initialization' }

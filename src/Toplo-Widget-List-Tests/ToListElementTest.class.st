@@ -882,6 +882,35 @@ ToListElementTest >> testRemoveAll [
 	self assert: l selectionModel selectedIndexes isEmpty
 ]
 
+{ #category : #'tests - data accessor' }
+ToListElementTest >> testRemoveFirstAndLastItems [
+
+	| accessor changes |
+	accessor := (self openListOf: #( 1 2 3 4 5 6 )) dataAccessor.
+	changes := OrderedCollection new.
+	accessor dataSource addEventHandlerOn: ToCollectionChangedEvent do: [ :event | changes add: event interval ].
+
+	self assert: (accessor removeFirst: 2) asArray equals: #( 1 2 ).
+	self assert: (accessor removeLast: 3) asArray equals: #( 4 5 6 ).
+	self assert: accessor asArray equals: #( 3 ).
+	self assert: changes asArray equals: {
+		(1 to: 2).
+		(2 to: 4) }
+]
+
+{ #category : #'tests - data accessor' }
+ToListElementTest >> testReplaceItemsAnnouncesOneChange [
+
+	| accessor changes |
+	accessor := (self openListOf: #( 1 2 3 4 )) dataAccessor.
+	changes := OrderedCollection new.
+	accessor dataSource addEventHandlerOn: ToCollectionChangedEvent do: [ :event | changes add: event interval ].
+
+	accessor replaceFrom: 2 to: 3 with: #( 20 30 40 ).
+	self assert: accessor asArray equals: #( 1 20 30 4 ).
+	self assert: changes asArray equals: { (2 to: 3) }
+]
+
 { #category : #'test - selection' }
 ToListElementTest >> testSelectAfterAddingItemsInTheSameFrame [
 

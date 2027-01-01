@@ -106,6 +106,18 @@ ToCheckboxTest >> testIcon [
 ]
 
 { #category : #tests }
+ToCheckboxTest >> testIndeterminateIsDrawnFromTheStart [
+
+	| checkbox |
+	checkbox := ToCheckbox new.
+	checkbox allowIndeterminate: true.
+	space deferAndSettle: [ space root addChild: checkbox ].
+	space deferAndSettle: [ checkbox checked: #indeterminate ].
+
+	self assert: checkbox icon sourceImage equals: (checkbox valueOfTokenNamed: #'checkbox-indeterminate-image')
+]
+
+{ #category : #tests }
 ToCheckboxTest >> testIndeterminateState [
 
 	| cb |

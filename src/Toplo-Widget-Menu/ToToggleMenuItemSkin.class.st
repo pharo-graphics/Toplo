@@ -36,7 +36,9 @@ ToToggleMenuItemSkin >> disabledSkinEvent: anEvent [
 
 	super disabledSkinEvent: anEvent.
 	anEvent elementDo: [ :e |
-		e background: (e valueOfTokenNamed: #'color-bg-container-disabled') ]
+		e background: (e valueOfTokenNamed: (e isChecked
+			  ifTrue: [ #'color-primary-selection-disabled' ]
+			  ifFalse: [ #'color-bg-container-disabled' ])) ]
 ]
 
 { #category : #'event handling' }

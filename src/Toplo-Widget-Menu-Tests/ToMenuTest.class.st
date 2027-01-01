@@ -146,3 +146,19 @@ ToMenuTest >> testHorizontalMenuPaneMatchingItsParentKeepsItsOwnHeight [
 	self assert: row height equals: 100.
 	self assert: menuPane height equals: menuPane items first height + menuPane padding height
 ]
+
+{ #category : #tests }
+ToMenuTest >> testToggleMenuItemShowsItsStateWhenDisabled [
+
+	| item uncheckedBackground |
+	item := ToToggleMenuItem new.
+	item disable.
+	space deferAndSettle: [ space root addChild: item ].
+	uncheckedBackground := item background.
+
+	space deferAndSettle: [ item checked: true ].
+	self deny: item background equals: uncheckedBackground.
+
+	space deferAndSettle: [ item checked: false ].
+	self assert: item background equals: uncheckedBackground
+]

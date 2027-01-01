@@ -65,12 +65,12 @@ TToLabeledIcon >> iconImage [
 
 { #category : #'t - labeled icon' }
 TToLabeledIcon >> iconImage: anElement [
+	"No element removes the icon"
 
-	| img |
-	img := (anElement isKindOf: ToImage)
-		       ifFalse: [ ToImage inner: anElement ]
-		       ifTrue: [ anElement ].
-	self icon: img
+	self icon: (anElement ifNotNil: [
+		 (anElement isKindOf: ToImage)
+			 ifTrue: [ anElement ]
+			 ifFalse: [ ToImage inner: anElement ] ])
 ]
 
 { #category : #'t - labeled icon' }

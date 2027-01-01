@@ -7,6 +7,13 @@ Class {
 	#category : #'Toplo-Widget-Table-Tests'
 }
 
+{ #category : #private }
+ToTreeTableElementTest >> requestSortOf: aColumn [
+
+	aColumn nextSort.
+	space deferAndSettle: [ tree dispatchEvent: (ToTableColumnSortRequestEvent column: aColumn) ]
+]
+
 { #category : #running }
 ToTreeTableElementTest >> setUp [
 
@@ -150,4 +157,23 @@ ToTreeTableElementTest >> testSortKeepsTheSelectionOfEqualItems [
 
 	space deferAndSettle: [ tree list sort: #yourself ascending ].
 	self assert: selectedPath value equals: #( 2 1 )
+]
+
+{ #category : #tests }
+ToTreeTableElementTest >> testThirdSortRequestGivesTheFirstOrderBack [
+
+	| column |
+	column := tree columns first
+		          sorterBlock: #yourself ascending;
+		          yourself.
+	space deferAndSettle: [
+		tree dataAccessor
+			removeAll;
+			addAll: #( BBB CCC AAA ).
+		tree dataSource first expand ].
+	self requestSortOf: column.
+	self assert: tree dataAccessor asArray equals: #( AAA BBB B B B CCC ).
+	self requestSortOf: column.
+	self requestSortOf: column.
+	self assert: tree dataAccessor asArray equals: #( BBB B B B CCC AAA )
 ]

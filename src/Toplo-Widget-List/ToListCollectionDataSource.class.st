@@ -32,6 +32,13 @@ ToListCollectionDataSource >> itemCount [
 	^ self size
 ]
 
+{ #category : #sorting }
+ToListCollectionDataSource >> itemsToSort [
+	"Answer the items that a sort moves, in their order."
+
+	^ self asArray
+]
+
 { #category : #notifications }
 ToListCollectionDataSource >> notifyChangedAllDataItems: aDataItemArray [
 
@@ -78,4 +85,12 @@ ToListCollectionDataSource >> onDetached: anInfiniteElement [
 
 
 	
+]
+
+{ #category : #sorting }
+ToListCollectionDataSource >> reorder: someItems [
+	"Put the items to sort in the order of someItems, which holds the same ones."
+
+	self collection replaceFrom: 1 to: self size with: someItems.
+	self notifyUpdatedInterval: (1 to: self size)
 ]

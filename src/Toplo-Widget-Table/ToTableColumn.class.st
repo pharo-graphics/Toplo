@@ -212,6 +212,12 @@ ToTableColumn >> initialize [
 	minWidth := 10.
 ]
 
+{ #category : #sorting }
+ToTableColumn >> isSorted [
+
+	^ sortOrder isNotNil and: [ sorterBlock isNotNil ]
+]
+
 { #category : #accessing }
 ToTableColumn >> key [
 
@@ -274,6 +280,17 @@ ToTableColumn >> sortDirections [
 ToTableColumn >> sortDirections: anObject [
 
 	sortDirections := anObject
+]
+
+{ #category : #sorting }
+ToTableColumn >> sortFunction [
+	"Answer the function that sorts the items in my current order."
+
+	| function |
+	function := sorterBlock asSortFunction.
+	^ sortOrder = #descending
+		  ifTrue: [ function reversed ]
+		  ifFalse: [ function ]
 ]
 
 { #category : #accessing }

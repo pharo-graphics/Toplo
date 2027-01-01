@@ -10,6 +10,13 @@ Class {
 	#category : #'Toplo-Widget-Table-Tests'
 }
 
+{ #category : #private }
+ToTableElementTest >> requestSortOf: aColumn [
+
+	aColumn nextSort.
+	space deferAndSettle: [ table dispatchEvent: (ToTableColumnSortRequestEvent column: aColumn) ]
+]
+
 { #category : #running }
 ToTableElementTest >> setUp [
 
@@ -150,4 +157,58 @@ ToTableElementTest >> testSortRequestFollowsTheOrderOfTheColumn [
 	column nextSort.
 	space deferAndSettle: [ table dispatchEvent: (ToTableColumnSortRequestEvent column: column) ].
 	self assert: shownNames value equals: shownNames value sorted reversed
+]
+
+{ #category : #tests }
+ToTableElementTest >> testSortRequestOfASecondColumnSortsByThisColumnFirst [
+
+	| keyColumn valueColumn |
+	space deferAndSettle: [
+		table dataAccessor
+			removeAll;
+			addAll: {
+				(2 -> 1).
+				(1 -> 2).
+				(1 -> 1) } ].
+	keyColumn := table columns first
+		             sorterBlock: #key ascending;
+		             yourself.
+	valueColumn := table columns second
+		               sorterBlock: #value ascending;
+		               yourself.
+	self requestSortOf: valueColumn.
+	self requestSortOf: keyColumn.
+	self assert: table dataAccessor asArray equals: {
+		(1 -> 1).
+		(1 -> 2).
+		(2 -> 1) }.
+	self requestSortOf: valueColumn.
+	self requestSortOf: valueColumn.
+	self assert: table dataAccessor asArray equals: {
+		(1 -> 2).
+		(1 -> 1).
+		(2 -> 1) }
+]
+
+{ #category : #tests }
+ToTableElementTest >> testThirdSortRequestGivesTheFirstOrderBack [
+
+	| column |
+	space deferAndSettle: [
+		table dataAccessor
+			removeAll;
+			addAll: #( b c a b ) ].
+	column := table columns first
+		          sorterBlock: #yourself ascending;
+		          yourself.
+	self requestSortOf: column.
+	self assert: table dataAccessor asArray equals: #( a b b c ).
+	self requestSortOf: column.
+	self assert: table dataAccessor asArray equals: #( c b b a ).
+	space deferAndSettle: [
+		table dataAccessor
+			remove: #c;
+			add: #d ].
+	self requestSortOf: column.
+	self assert: table dataAccessor asArray equals: #( b a b d )
 ]

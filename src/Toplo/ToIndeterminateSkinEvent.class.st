@@ -5,9 +5,9 @@ Class {
 }
 
 { #category : #accessing }
-ToIndeterminateSkinEvent >> checked [ 
+ToIndeterminateSkinEvent >> checked [
 
-	^ nil
+	^ #indeterminate
 ]
 
 { #category : #sending }

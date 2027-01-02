@@ -84,6 +84,13 @@ ToExWorkspace >> doIt [
 		do: [ :warn | warn traceCr ]
 ]
 
+{ #category : #accessing }
+ToExWorkspace >> doItReceiver [
+	"I evaluate the code without a receiver"
+
+	^ nil
+]
+
 { #category : #bindings }
 ToExWorkspace >> hasBindingOf: aString [
 	^ bindings includesKey: aString asSymbol

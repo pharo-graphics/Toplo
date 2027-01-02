@@ -286,29 +286,20 @@ ToAlbum >> styler [
 ToAlbum >> styler: aBlStyler [
 
 	self styler ifNotNil: [ :styler |
-		self styler unsubscribe: self.
-		self unsubscribe: styler ].
-	
+		styler unsubscribe: self.
+		self unsubscribe: self ].
+
 	self removeStamp: #'code-editor'.
 	self userData at: #styler put: aBlStyler.
 
 	self styler ifNil: [ ^ self ].
-	
+
 	self addStamp: #'code-editor'.
 
 	aBlStyler fontName: self codeFontName.
-	aBlStyler
-		whenAnnouncement: BlStylerStateChanged
-		send: #whenStylerStateChanged:
-		to: self.
-	aBlStyler
-		whenAnnouncement: BlStylerTextStyled
-		send: #whenStylerTextStyled:
-		to: self.
-	self
-		whenAnnouncement: ToTextStyleRequested
-		send: #whenTextStyleRequested:
-		to: self
+	aBlStyler whenAnnouncement: BlStylerStateChanged send: #whenStylerStateChanged: to: self.
+	aBlStyler whenAnnouncement: BlStylerTextStyled send: #whenStylerTextStyled: to: self.
+	self whenAnnouncement: ToTextStyleRequested send: #whenTextStyleRequested: to: self
 ]
 
 { #category : #accessing }
@@ -326,14 +317,6 @@ ToAlbum >> textChanged [
 	self
 		invalidate;
 		requestLayout
-]
-
-{ #category : #'api - displaying' }
-ToAlbum >> toThemeInstalled [
-
-	self editor restoreText: self text.
-	super toThemeInstalled.
-
 ]
 
 { #category : #accessing }

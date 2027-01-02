@@ -437,6 +437,17 @@ ToLabeledIconTest >> testLabelText [
 ]
 
 { #category : #tests }
+ToLabeledIconTest >> testNilIconImageRemovesTheIcon [
+
+	| labeledIcon |
+	labeledIcon := self newLabeledIcon.
+	labeledIcon iconImage: BlElement new.
+	labeledIcon iconImage: nil.
+
+	self assert: labeledIcon icon isNil
+]
+
+{ #category : #tests }
 ToLabeledIconTest >> testStartAlignment [
 
 	| li |

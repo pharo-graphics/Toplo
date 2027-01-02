@@ -7,9 +7,7 @@ Class {
 { #category : #accessing }
 ToAlbumSkin >> blurBorderIn: anAlbum [
 
-	^ BlBorder
-		  paint: (anAlbum valueOfTokenNamed: #'border-paint')
-		  width: (anAlbum valueOfTokenNamed: #'border-width')
+	^ BlBorder paint: (anAlbum valueOfTokenNamed: #'color-border') width: (anAlbum valueOfTokenNamed: #'border-width')
 ]
 
 { #category : #'event handling' }
@@ -54,6 +52,15 @@ ToAlbumSkin >> focusedSkinEvent: anEvent [
 	anEvent elementDo: [ :e | e border: (self focusBorderIn: e) ]
 ]
 
+{ #category : #accessing }
+ToAlbumSkin >> horizontalPaddingIn: anAlbum [
+	"A code editor keeps a small one, because its line numbers already separate the text from the border."
+
+	^ anAlbum valueOfTokenNamed: ((anAlbum hasStamp: #'code-editor')
+		   ifTrue: [ #'padding-content-HS' ]
+		   ifFalse: [ #'padding-XS' ])
+]
+
 { #category : #'event handling' }
 ToAlbumSkin >> hoveredSkinEvent: anEvent [
 
@@ -84,7 +91,7 @@ ToAlbumSkin >> installSkinEvent: anEvent [
 			e margin: BlInsets empty.
 			e outskirts: BlOutskirts inside.
 			pad := BlInsets
-				       horizontal: (e valueOfTokenNamed: #'padding-content-HS')
+				       horizontal: (self horizontalPaddingIn: e)
 				       vertical: (e valueOfTokenNamed: #'padding-content-VS').
 			e haveVisibleScrollbar ifTrue: [
 					| gap |

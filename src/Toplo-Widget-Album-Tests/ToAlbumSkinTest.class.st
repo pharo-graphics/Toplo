@@ -8,6 +8,25 @@ Class {
 }
 
 { #category : #tests }
+ToAlbumSkinTest >> testBorderIsTheOneOfTheSelectElements [
+
+	| field selectElement |
+	field := ToTextField new.
+	selectElement := ToSingleSelectElement new.
+	space deferAndSettle: [
+		space root addChildren: {
+			field.
+			selectElement } ].
+	self assert: field border equals: selectElement border.
+
+	space deferAndSettle: [ field requestFocus ].
+	self assert: field border paint color equals: (field valueOfTokenNamed: #'focus-border-paint').
+
+	space deferAndSettle: [ selectElement requestFocus ].
+	self assert: field border paint color equals: (field valueOfTokenNamed: #'color-border')
+]
+
+{ #category : #tests }
 ToAlbumSkinTest >> testFocusedSkinEvent [
 
 	| a focusCount |
@@ -40,6 +59,23 @@ ToAlbumSkinTest >> testKeepTheColorsOfTheText [
 	space deferAndSettle: [ space root addChild: album ].
 	self assertCollection: (album text attributesAt: 1) includesAll: { (BlTextForegroundAttribute paint: Color red) }.
 	self assertCollection: (album text attributesAt: 5) includesAll: { (BlTextForegroundDefaultAttribute paint: (album valueOfTokenNamed: #'color-text')) }
+]
+
+{ #category : #tests }
+ToAlbumSkinTest >> testOnlyTextWithoutStylerHasTheMarginOfTheSelectElements [
+
+	| field codeEditor |
+	field := ToTextField new.
+	codeEditor := ToAlbum new
+		              styler: BlPharoCodeStyler new;
+		              extent: 100 @ 100;
+		              yourself.
+	space deferAndSettle: [
+		space root addChildren: {
+			field.
+			codeEditor } ].
+	self assert: field padding left equals: (field valueOfTokenNamed: #'padding-XS').
+	self assert: codeEditor padding left equals: (codeEditor valueOfTokenNamed: #'padding-content-HS')
 ]
 
 { #category : #tests }

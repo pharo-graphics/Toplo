@@ -24,7 +24,7 @@ ToImage scriptImageSources.
 ## Usage
 
 1. Icon providers create me: `ToLocationIconProvider>>iconNamed:ifAbsent:` and `ToImportedIconProvider class>>iconNamed:ifAbsent:` answer me wrapping their icon. Widgets wrap a raw source in me: `ToButton>>iconImage:` and `TToLabeledIcon>>iconImage:` send `ToImage inner:` when they do not get a `ToImage`. `TToImageHolder>>initializeAsImageHolder` gives each `ToIcon` an empty one.
-2. My container keeps me as a child. Skins recolor me: `ToButtonSkin` and `ToMenuItemSkin` send `adaptToColor:`, `ToCheckboxSkin` sends `innerImageColor:`. `ToButtonSkin`, `ToToggleButtonSkin` and a rule of `ToBeeTheme` send `formDimmed:`.
+2. My container keeps me as a child. Skins recolor me: `ToButtonSkin` and `ToMenuItemSkin` send `adaptToColor:`, `ToCheckboxSkin` sends `innerImageColor:`. `ToButtonSkin`, `ToToggleButtonSkin`, `ToMenuItemSkin`, `ToTabItemElementSkin`, `ToTagElementSkin` and a rule of `ToBeeTheme` send `formDimmed:`.
 
 I am mutable: `innerImage:` replaces my child, and colors replace or change the inner element. Like any element, use me from the UI process.
 

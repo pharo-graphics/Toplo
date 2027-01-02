@@ -39,6 +39,29 @@ ToTableElementTest >> setUp [
 	space deferAndSettle: [ space root addChild: table ]
 ]
 
+{ #category : #private }
+ToTableElementTest >> showSortableItems: aCollection inColumnOfWidth: aNumber [
+
+	| column |
+	column := ToTableColumn new
+		          title: 'Name';
+		          dataIndex: #yourself;
+		          sorterBlock: #yourself ascending;
+		          width: aNumber;
+		          yourself.
+	space deferAndSettle: [
+		table dataAccessor
+			removeAll;
+			addAll: aCollection.
+		table columns: {
+			column.
+			(ToTableColumn new
+				 title: 'Class';
+				 dataIndex: #class;
+				 yourself) } ].
+	^ table header cellContainerAt: 1
+]
+
 { #category : #running }
 ToTableElementTest >> testAddColumn [
 
@@ -77,6 +100,49 @@ ToTableElementTest >> testAddElementInData [
 	space deferAndSettle: [
 		table dataAccessor addAll: { Number. Float. Integer } ].
 	self assert: (table selectChildrenWithId: #row) size equals: 6
+]
+
+{ #category : #tests }
+ToTableElementTest >> testClickOnAButtonOfATitleDoesNotSort [
+
+	| container button isButtonClicked |
+	isButtonClicked := false.
+	container := self showSortableItems: #( b c a ) inColumnOfWidth: 200.
+	button := ToButton new
+		          labelText: 'Filter';
+		          clickAction: [ isButtonClicked := true ];
+		          yourself.
+	space deferAndSettle: [ container cell addChild: button ].
+	button eventSimulator click.
+	self assert: isButtonClicked.
+	self assert: table dataAccessor asArray equals: #( b c a )
+]
+
+{ #category : #tests }
+ToTableElementTest >> testClickOnATitleSortsItsColumn [
+	"The clicks alternate between the title and its arrow, because two quick clicks at one place are a double click."
+
+	| container arrows |
+	container := self showSortableItems: #( b c a ) inColumnOfWidth: 200.
+	arrows := [ container endContainer firstChild children asArray ].
+	self assertEmpty: arrows value.
+	container cell firstChild eventSimulator click.
+	self assert: table dataAccessor asArray equals: #( a b c ).
+	self assert: arrows value first isUp.
+	arrows value first eventSimulator click.
+	self assert: table dataAccessor asArray equals: #( c b a ).
+	self assert: arrows value first isDown.
+	container cell firstChild eventSimulator click.
+	self assert: table dataAccessor asArray equals: #( b c a ).
+	self assertEmpty: arrows value
+]
+
+{ #category : #tests }
+ToTableElementTest >> testClickOnATitleWithoutSorterDoesNotSort [
+
+	self showSortableItems: #( b c a ) inColumnOfWidth: 200.
+	(table header cellContainerAt: 2) cell firstChild eventSimulator click.
+	self assert: table dataAccessor asArray equals: #( b c a )
 ]
 
 { #category : #tests }
@@ -157,6 +223,42 @@ ToTableElementTest >> testNumberOfColumn [
 ]
 
 { #category : #tests }
+ToTableElementTest >> testResizingASortableColumnDoesNotSort [
+
+	| container |
+	container := self showSortableItems: #( b c a ) inColumnOfWidth: 200.
+	(table childWithId: #columnDivider) eventSimulator dragBy: 50 @ 0.
+	self assert: container width equals: 250.
+	self assert: table dataAccessor asArray equals: #( b c a )
+]
+
+{ #category : #tests }
+ToTableElementTest >> testSortDoesNotPushTheLastColumnOutOfTheTable [
+	"The column without a width of its own gives the room that the arrow takes."
+
+	| container rightEdge |
+	space deferAndSettle: [
+		table columns: {
+			(ToTableColumn new
+				 title: 'Class';
+				 dataIndex: #class;
+				 yourself).
+			(ToTableColumn new
+				 title: 'Name';
+				 dataIndex: #yourself;
+				 sorterBlock: #yourself ascending;
+				 width: 50;
+				 yourself) } ].
+	"A table that opens with its columns does the same"
+	space deferAndSettle: [ table recordCellsWidth ].
+	container := table header cellContainerAt: 2.
+	rightEdge := container boundsInSpace right.
+	container cell firstChild eventSimulator click.
+	self assert: container width > 50.
+	self assert: container boundsInSpace right equals: rightEdge
+]
+
+{ #category : #tests }
 ToTableElementTest >> testSortRequestFollowsTheOrderOfTheColumn [
 
 	| column shownNames |
@@ -231,4 +333,17 @@ ToTableElementTest >> testThirdSortRequestGivesTheFirstOrderBack [
 			add: #d ].
 	self requestSortOf: column.
 	self assert: table dataAccessor asArray equals: #( b a b d )
+]
+
+{ #category : #tests }
+ToTableElementTest >> testTitleStaysWholeNextToTheArrowOfTheSort [
+
+	| container titleWidth |
+	container := self showSortableItems: #( b c a ) inColumnOfWidth: 200.
+	titleWidth := container cell firstChild width.
+	container := self showSortableItems: #( b c a ) inColumnOfWidth: titleWidth + container padding width.
+	self assert: container cell width equals: titleWidth.
+	container cell firstChild eventSimulator click.
+	self assert: container cell width equals: titleWidth.
+	self assert: table list nodes first cellContainers first width equals: container width
 ]

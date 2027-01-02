@@ -146,18 +146,15 @@ ToTableColumn >> defaultSortDirection [
 
 { #category : #initialization }
 ToTableColumn >> defaultSorterContainerBuilder [
-	" aValuable takes 3 optional arguments: the element to build, the column and the table element"
+	"The header sorts when it is clicked, so the arrow lets the clicks go through."
 
-	^ [ :sorterContainer :column :table |
-		  | arrow |
-		  arrow := ToIconicArrowButton new.
-		  column updateArrowOrientation: arrow.
-		  sorterContainer addChild: arrow.
-		  arrow clickAction: [
-				  column nextSort.
-				  column updateArrowOrientation: arrow.
-				  table dispatchEvent:
-					  (ToTableColumnSortRequestEvent column: column) ] ]
+	^ [ :sorterContainer :column |
+		  column isSorted ifTrue: [
+			  | arrow |
+			  arrow := ToIconicArrowButton new.
+			  arrow preventMeAndChildrenMouseEvents.
+			  column updateArrowOrientation: arrow.
+			  sorterContainer addChild: arrow ] ]
 ]
 
 { #category : #rendering }
@@ -326,6 +323,7 @@ ToTableColumn >> sorterContainerBuilder [
 
 { #category : #accessing }
 ToTableColumn >> sorterContainerBuilder: aValuable [
+	"aValuable takes 3 optional arguments: the element to build, the column and the table element. It is evaluated when the header is created, then after each click that sorts."
 
 	sorterContainerBuilder := aValuable
 ]

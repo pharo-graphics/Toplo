@@ -66,7 +66,7 @@ ToInnerWindow >> defaultTopBarElement [
 
 	fill1 := BlElement new constraintsDo: [ :c |
 			         c vertical exact: 1.
-			         c horizontal exact: 6 ].
+			         c horizontal exact: 12 ].
 	fill2 := BlElement new constraintsDo: [ :c |
 			         c vertical exact: 1.
 			         c horizontal matchParent ].
@@ -75,7 +75,7 @@ ToInnerWindow >> defaultTopBarElement [
 			         c horizontal matchParent ].
 	fill4 := BlElement new constraintsDo: [ :c |
 			         c vertical exact: 1.
-			         c horizontal exact: 8 ].
+			         c horizontal exact: 12 ].
 	titleLabel := ToLabel new
 		              id: #'title-label';
 		              text: self defaultTitle;
@@ -116,17 +116,17 @@ ToInnerWindow >> initialize [
 
 { #category : #initialization }
 ToInnerWindow >> initializeHandles [
+	"The corners are the last, to be above the ends of the borders."
 
 	{
-		ToBottomRightResizeHandle.
-		ToBottomLeftResizeHandle.
-		ToTopRightResizeHandle.
-		ToTopLeftResizeHandle.
 		ToRightResizeHandle.
 		ToLeftResizeHandle.
 		ToBottomResizeHandle.
-		ToTopResizeHandle } do: [ :eachClass |
-		eachClass new attachToParent: self ]
+		ToTopResizeHandle.
+		ToBottomRightResizeHandle.
+		ToBottomLeftResizeHandle.
+		ToTopRightResizeHandle.
+		ToTopLeftResizeHandle } do: [ :handleClass | handleClass new attachToParent: self ]
 ]
 
 { #category : #initialization }

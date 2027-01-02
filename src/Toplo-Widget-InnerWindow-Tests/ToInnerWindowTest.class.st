@@ -8,6 +8,19 @@ Class {
 }
 
 { #category : #helpers }
+ToInnerWindowTest >> boundsOf: aWindow afterDragOf: aHandleClass [
+
+	| handle |
+	space deferAndSettle: [
+		aWindow
+			position: 100 @ 100;
+			extent: 300 @ 200 ].
+	handle := (self handlesOf: aWindow) detect: [ :child | child class = aHandleClass ].
+	handle eventSimulator dragBy: 20 @ 10.
+	^ aWindow position corner: aWindow position + aWindow extent
+]
+
+{ #category : #helpers }
 ToInnerWindowTest >> handlesOf: aWindow [
 
 	^ aWindow children asArray select: [ :child | child class inheritsFrom: ToPredefinedResizeHandle ]
@@ -47,6 +60,21 @@ ToInnerWindowTest >> testClickInPaneBringsWindowToFront [
 ]
 
 { #category : #tests }
+ToInnerWindowTest >> testCornersDoNotCoverButtons [
+
+	| window cornerBounds |
+	window := self openWindowAt: 0 @ 0.
+	cornerBounds := (self handlesOf: window)
+		                select: [ :handle | handle class inheritsFrom: ToCornerResizeHandle ]
+		                thenCollect: [ :handle | handle bounds inSpace bounds asRectangle ].
+
+	self assert: cornerBounds size equals: 4.
+	{
+		window closeButton.
+		window expandButton } do: [ :button | cornerBounds do: [ :bounds | self deny: (bounds intersects: button bounds inSpace bounds asRectangle) ] ]
+]
+
+{ #category : #tests }
 ToInnerWindowTest >> testDragByTopBarMovesWindowToFront [
 
 	| back front |
@@ -59,6 +87,18 @@ ToInnerWindowTest >> testDragByTopBarMovesWindowToFront [
 	self assert: space root children sortedByElevation asArray equals: {
 		front.
 		back }
+]
+
+{ #category : #tests }
+ToInnerWindowTest >> testDragOfCornersResizesInBothDirections [
+
+	| window |
+	window := self openWindowAt: 0 @ 0.
+
+	self assert: (self boundsOf: window afterDragOf: ToTopLeftResizeHandle) equals: (120 @ 110 corner: 400 @ 300).
+	self assert: (self boundsOf: window afterDragOf: ToTopRightResizeHandle) equals: (100 @ 110 corner: 420 @ 300).
+	self assert: (self boundsOf: window afterDragOf: ToBottomLeftResizeHandle) equals: (120 @ 100 corner: 400 @ 310).
+	self assert: (self boundsOf: window afterDragOf: ToBottomRightResizeHandle) equals: (100 @ 100 corner: 420 @ 310)
 ]
 
 { #category : #tests }

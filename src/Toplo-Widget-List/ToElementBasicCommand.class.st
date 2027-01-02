@@ -13,6 +13,13 @@ ToElementBasicCommand >> addedIn: aCommandApplier [
 ]
 
 { #category : #application }
+ToElementBasicCommand >> afterItemChange: anItemChangeCommand [
+	"The items change while I wait to be applied. Answer the command to apply instead of me, so that I concern the same items."
+
+	^ self
+]
+
+{ #category : #application }
 ToElementBasicCommand >> applicationResquestIn: aCommandApplier [
 
 	aCommandApplier applyBasicCommand: self
@@ -30,8 +37,22 @@ ToElementBasicCommand >> isComposite [
 	^ false
 ]
 
+{ #category : #testing }
+ToElementBasicCommand >> isItemChange [
+	"Answer true if I keep the same items selected after a change of the items, false if I change which items are selected."
+
+	^ false
+]
+
 { #category : #application }
 ToElementBasicCommand >> onAppliedOn: aCommandApplier [
 
 	aCommandApplier onBasicCommandApplied: self
+]
+
+{ #category : #application }
+ToElementBasicCommand >> withoutIndexesBeyond: anItemCount [
+	"Answer the command to apply instead of me when only anItemCount items exist."
+
+	^ self
 ]

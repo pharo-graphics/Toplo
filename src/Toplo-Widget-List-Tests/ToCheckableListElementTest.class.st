@@ -195,6 +195,20 @@ ToCheckableListElementTest >> statesOfAmerica [
 ]
 
 { #category : #tests }
+ToCheckableListElementTest >> testCheckBeforeRemovingAnotherItemInTheSameFrame [
+
+	| items |
+	items := #( 'First' 'Second' 'Third' ) collect: [ :text | ToCheckbox labelText: text ].
+	space deferAndSettle: [ bar dataAccessor addAll: items ].
+	space deferAndSettle: [
+		bar selecter selectOnlyIndex: 3.
+		bar dataAccessor removeAt: 1 ].
+	self assert: bar selecter selectedIndexes asArray equals: #( 2 ).
+	self assert: items third isChecked.
+	self deny: items second isChecked
+]
+
+{ #category : #tests }
 ToCheckableListElementTest >> testFiniteAdd2Items [
 
 	space deferAndSettle: [ bar useInfiniteLayout: false ].

@@ -4,6 +4,13 @@ Class {
 	#category : #'Toplo-Widget-List-Selection-Model'
 }
 
+{ #category : #updating }
+ToCompositeSelectionModel >> followItemChange: anItemChangeCommand [
+
+	super followItemChange: anItemChangeCommand.
+	self subSelectionModelIndex selectionModelsDo: [ :selectionModel | selectionModel followItemChange: anItemChangeCommand ]
+]
+
 { #category : #accessing }
 ToCompositeSelectionModel >> recordSubSelectionModel: aSelectionModel [
 

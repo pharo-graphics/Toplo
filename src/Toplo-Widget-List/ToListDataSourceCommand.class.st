@@ -18,6 +18,12 @@ ToListDataSourceCommand >> applyIn: aFiniteListElement [
 ToListDataSourceCommand >> dispatchToLayout: aLayout [
 ]
 
+{ #category : #testing }
+ToListDataSourceCommand >> isSelectionCommandOf: aCommandApplier [
+
+	^ false
+]
+
 { #category : #accessing }
 ToListDataSourceCommand >> itemCount [
 
@@ -40,4 +46,11 @@ ToListDataSourceCommand >> positionStart [
 ToListDataSourceCommand >> positionStart: anObject [
 
 	positionStart := anObject
+]
+
+{ #category : #application }
+ToListDataSourceCommand >> waitIn: waitingCommands [
+	"Put me among the commands to apply at the end of the frame."
+
+	waitingCommands add: self
 ]

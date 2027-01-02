@@ -88,6 +88,18 @@ ToSelectionModel >> firstIndex [
 	^ underlyingModel firstIndex
 ]
 
+{ #category : #updating }
+ToSelectionModel >> followItemChange: anItemChangeCommand [
+	"Keep the same items selected after a change of the items. Unlike when I select an index, nothing is asked about what can be selected."
+
+	| newIndexes |
+	newIndexes := self selectedIndexes
+		              collect: [ :index | anItemChangeCommand newIndexOf: index ]
+		              thenReject: [ :index | index isNil ].
+	underlyingModel removeAll.
+	underlyingModel selectIndexes: newIndexes
+]
+
 { #category : #comparing }
 ToSelectionModel >> hash [
 

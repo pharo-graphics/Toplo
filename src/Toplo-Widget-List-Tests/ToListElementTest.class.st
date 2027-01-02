@@ -7,6 +7,17 @@ Class {
 	#category : #'Toplo-Widget-List-Tests-Core-ListElement'
 }
 
+{ #category : #accessing }
+ToListElementTest >> announcedSelectionsOf: aList during: aBlock [
+	"Run aBlock in one frame, and answer the indexes selected at each announcement."
+
+	| announcedSelections |
+	announcedSelections := OrderedCollection new.
+	aList addEventHandlerOn: ToListPrimarySelectionChangedEvent do: [ :event | announcedSelections add: event selectionModel selectedIndexes asArray ].
+	space deferAndSettle: aBlock.
+	^ announcedSelections asArray
+]
+
 { #category : #'test node - enablement' }
 ToListElementTest >> listWithRemoveRowButtons [
 
@@ -214,6 +225,37 @@ ToListElementTest >> testCheckboxSelectionUpdatedAfterRemove2 [
 	self assert: l selectionOption selectionContainer children size equals: 1.
 	selectionElement := l selectionOption selectionContainer firstChild.
 	self assert: selectionElement bounds asRectangle equals: (selectionElement boundsInListElement: l)
+]
+
+{ #category : #'test - selection' }
+ToListElementTest >> testCompositeSelectionBeforeRemovingAnItemInTheSameFrame [
+
+	| list |
+	list := self openListOf: #( a b c ).
+	space deferAndSettle: [ list selecter selectOnlyIndex: 2 ].
+	space deferAndSettle: [
+		list selecter addCommand: (ToListElementCompositeCommand new
+			 addCommand: ToWholeSelectionCommand remove;
+			 addCommand: (ToIndexesSelectionCommand add: #( 1 3 ));
+			 yourself).
+		list dataAccessor removeAt: 1 ].
+	self assert: list selecter selectedIndexes asArray equals: #( 2 )
+]
+
+{ #category : #'test - selection' }
+ToListElementTest >> testCopySelectionBeforeRemovingAnItemInTheSameFrame [
+
+	| list source |
+	list := self openListOf: #( a b c ).
+	source := list selectionModel copy.
+	source selectIndex: 3.
+	source disabledSelectionModel selectIndex: 2.
+	space deferAndSettle: [
+		list selecter copySelectionFrom: source.
+		list dataAccessor removeAt: 1 ].
+	self assert: list selecter selectedIndexes asArray equals: #( 2 ).
+	self assert: list disabledSelecter selectedIndexes asArray equals: #( 1 ).
+	self assert: source selectedIndexes asArray equals: #( 3 )
 ]
 
 { #category : #'test selection - adding/removing' }
@@ -936,6 +978,17 @@ ToListElementTest >> testSelectAfterReplacingTheItemsInTheSameFrame [
 	self assertCollection: list selecter selectedIndexes hasSameElements: #( 1 )
 ]
 
+{ #category : #'test - selection' }
+ToListElementTest >> testSelectAllBeforeAddingAnItemInTheSameFrame [
+
+	| list |
+	list := self openListOf: #( a b c ).
+	space deferAndSettle: [
+		list selecter selectAll.
+		list dataAccessor addFirst: #z ].
+	self assert: list selecter selectedIndexes asArray equals: #( 2 3 4 )
+]
+
 { #category : #'test selection - select next/previous' }
 ToListElementTest >> testSelectAndScrollToNext [
 
@@ -1001,6 +1054,21 @@ ToListElementTest >> testSelectAndScrollToPrevious [
 ]
 
 { #category : #'test - selection' }
+ToListElementTest >> testSelectBeforeASortAndARemovalInTheSameFrame [
+
+	| list announcedSelections |
+	list := self openListOf: #( 3 1 2 ).
+	space deferAndSettle: [ list selecter selectOnlyIndex: 2 ].
+	announcedSelections := self announcedSelectionsOf: list during: [
+		                       list selecter selectIndex: 1.
+		                       list sort: [ :first :second | first <= second ].
+		                       list dataAccessor removeAt: 1 ].
+	self assert: list dataAccessor asArray equals: #( 2 3 ).
+	self assert: list selecter selectedIndexes asArray equals: #( 2 ).
+	self assert: announcedSelections equals: #( #(  ) #( 2 ) )
+]
+
+{ #category : #'test - selection' }
 ToListElementTest >> testSelectBeforeAddingItemsInTheSameFrame [
 
 	| list |
@@ -1009,6 +1077,60 @@ ToListElementTest >> testSelectBeforeAddingItemsInTheSameFrame [
 		list selecter selectOnlyIndex: 1.
 		list dataAccessor addFirst: #z ].
 	self assertCollection: list selecter selectedIndexes hasSameElements: #( 2 )
+]
+
+{ #category : #'test - selection' }
+ToListElementTest >> testSelectBeforeRemovingAnotherItemInTheSameFrame [
+
+	| list announcedSelections |
+	list := self openListOf: #( 3 1 2 ).
+	announcedSelections := self announcedSelectionsOf: list during: [
+		                       list selecter selectOnlyIndex: 3.
+		                       list dataAccessor removeAt: 1 ].
+	self assert: list selecter selectedIndexes asArray equals: #( 2 ).
+	self assert: announcedSelections equals: #( #( 2 ) )
+]
+
+{ #category : #'test - selection' }
+ToListElementTest >> testSelectBeforeRemovingSeveralItemsInTheSameFrame [
+
+	| list announcedSelections |
+	list := self openListOf: #( a b c d e ).
+	space deferAndSettle: [ list selecter selectOnlyIndex: 5 ].
+	announcedSelections := self announcedSelectionsOf: list during: [
+		                       list selecter selectIndexes: #( 2 4 ).
+		                       list dataAccessor removeAt: 1.
+		                       list dataAccessor removeAt: 1.
+		                       list dataAccessor removeAt: 1 ].
+	self assert: list dataAccessor asArray equals: #( d e ).
+	self assert: list selecter selectedIndexes asArray equals: #( 1 2 ).
+	self assert: announcedSelections equals: #( #( 2 ) #( 1 2 ) )
+]
+
+{ #category : #'test - selection' }
+ToListElementTest >> testSelectBeforeRemovingTheSelectedItemInTheSameFrame [
+
+	| list announcedSelections |
+	list := self openListOf: #( a b c ).
+	space deferAndSettle: [ list selecter selectOnlyIndex: 1 ].
+	announcedSelections := self announcedSelectionsOf: list during: [
+		                       list selecter selectOnlyIndex: 3.
+		                       list dataAccessor removeAt: 3 ].
+	self assertEmpty: list selecter selectedIndexes.
+	self assert: announcedSelections equals: #( #(  ) )
+]
+
+{ #category : #'test - selection' }
+ToListElementTest >> testSelectBeforeReplacingTheItemsByFewerOnesInTheSameFrame [
+	"Nothing says where the former items are, as when a list is sieved. Only the indexes that still exist are kept."
+
+	| list announcedSelections |
+	list := self openListOf: #( a b c ).
+	announcedSelections := self announcedSelectionsOf: list during: [
+		                       list selecter selectOnlyIndexes: #( 1 3 ).
+		                       list dataSource initializeWith: #( x y ) asOrderedCollection ].
+	self assert: list selecter selectedIndexes asArray equals: #( 1 ).
+	self assert: announcedSelections equals: #( #( 1 ) )
 ]
 
 { #category : #'test selection - adding/removing' }

@@ -45,7 +45,7 @@ ToInnerWindow >> defaultTitle [
 { #category : #initialization }
 ToInnerWindow >> defaultTopBarElement [
 
-	| topBar fill1 fill2 fill3 fill4 closeButton expandButton titleLabel |
+	| topBar fill1 fill2 closeButton expandButton titleLabel |
 	topBar := ToDragHandle new attachTo: self.
 	topBar layout: BlLinearLayout horizontal.
 	topBar
@@ -53,8 +53,8 @@ ToInnerWindow >> defaultTopBarElement [
 		hMatchParent;
 		vFitContent.
 	topBar addEventHandler: (BlEventHandler
-			 on: BlDoubleClickEvent
-			 do: [ self maximize ]).
+		 on: BlDoubleClickEvent
+		 do: [ self maximize ]).
 	closeButton := ToIconicRemoveButton new
 		               id: #'close-button';
 		               yourself.
@@ -65,33 +65,26 @@ ToInnerWindow >> defaultTopBarElement [
 	expandButton clickAction: [ self maximize ].
 
 	fill1 := BlElement new constraintsDo: [ :c |
-			         c vertical exact: 1.
-			         c horizontal exact: 12 ].
+		         c vertical exact: 1.
+		         c horizontal exact: 12 ].
 	fill2 := BlElement new constraintsDo: [ :c |
-			         c vertical exact: 1.
-			         c horizontal matchParent ].
-	fill3 := BlElement new constraintsDo: [ :c |
-			         c vertical exact: 1.
-			         c horizontal matchParent ].
-	fill4 := BlElement new constraintsDo: [ :c |
-			         c vertical exact: 1.
-			         c horizontal exact: 12 ].
+		         c vertical exact: 1.
+		         c horizontal exact: 12 ].
 	titleLabel := ToLabel new
 		              id: #'title-label';
 		              text: self defaultTitle;
+		              ellipsized: true;
+		              hMatchParent;
 		              yourself.
-	titleLabel hMatchParent.
+	titleLabel innerElement constraintsDo: [ :constraints | constraints frame horizontal alignCenter ].
 
 	topBar addChildren: {
-			fill1.
-			closeButton.
-			fill2.
-			titleLabel.
-			fill3.
-			expandButton.
-			fill4 }.
-	topBar childrenDo: [ :child |
-		child constraintsDo: [ :c | c linear vertical alignCenter ] ].
+		fill1.
+		closeButton.
+		titleLabel.
+		expandButton.
+		fill2 }.
+	topBar childrenDo: [ :child | child constraintsDo: [ :c | c linear vertical alignCenter ] ].
 	^ topBar
 ]
 

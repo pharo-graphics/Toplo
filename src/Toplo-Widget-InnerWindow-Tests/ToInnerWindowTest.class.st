@@ -102,6 +102,20 @@ ToInnerWindowTest >> testDragOfCornersResizesInBothDirections [
 ]
 
 { #category : #tests }
+ToInnerWindowTest >> testLongTitleDoesNotMoveExpandButton [
+
+	| window expandButtonBounds titleElement |
+	window := self openWindowAt: 0 @ 0.
+	expandButtonBounds := window expandButton bounds inSpace bounds.
+
+	space deferAndSettle: [ window title: (String new: 200 withAll: $a) ].
+
+	titleElement := window titleLabel innerElement.
+	self assert: window expandButton bounds inSpace bounds equals: expandButtonBounds.
+	self assert: titleElement bounds inSpace bounds right <= expandButtonBounds left
+]
+
+{ #category : #tests }
 ToInnerWindowTest >> testPaneFillsWindowAddedToOpenSpace [
 
 	| window handles |
@@ -114,4 +128,19 @@ ToInnerWindowTest >> testPaneFillsWindowAddedToOpenSpace [
 	handles do: [ :handle | self assert: handle constraints ignoredByLayout ].
 	self assert: window pane width equals: window width.
 	self assert: window topBarElement height + window pane height equals: window height
+]
+
+{ #category : #tests }
+ToInnerWindowTest >> testTitleIsCenteredAndNotCut [
+	"The title is wider than a third of the window."
+
+	| window titleElement titleBounds |
+	window := self openWindowAt: 0 @ 0.
+	space deferAndSettle: [ window title: 'Senders of initialize in the image' ].
+
+	titleElement := window titleLabel innerElement.
+	titleBounds := titleElement bounds inSpace bounds.
+	self assert: titleBounds width > (window width / 3).
+	self assert: titleElement width <= window titleLabel width.
+	self assert: (titleBounds center x closeTo: window width / 2 precision: 1)
 ]

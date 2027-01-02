@@ -24,6 +24,44 @@ ToInnerWindowTest >> openWindowAt: aPoint [
 ]
 
 { #category : #tests }
+ToInnerWindowTest >> testClickInPaneBringsWindowToFront [
+
+	| back middle front button clicked |
+	back := self openWindowAt: 0 @ 0.
+	middle := self openWindowAt: 40 @ 40.
+	front := self openWindowAt: 80 @ 80.
+	clicked := false.
+	button := ToButton new.
+	button
+		labelText: 'Button';
+		clickAction: [ clicked := true ].
+	space deferAndSettle: [ back pane addChild: button ].
+
+	button eventSimulator click.
+
+	self assert: clicked.
+	self assert: space root children sortedByElevation asArray equals: {
+		middle.
+		front.
+		back }
+]
+
+{ #category : #tests }
+ToInnerWindowTest >> testDragByTopBarMovesWindowToFront [
+
+	| back front |
+	back := self openWindowAt: 0 @ 0.
+	front := self openWindowAt: 80 @ 80.
+
+	back titleLabel eventSimulator dragBy: 30 @ 20.
+
+	self assert: back position equals: 30 @ 20.
+	self assert: space root children sortedByElevation asArray equals: {
+		front.
+		back }
+]
+
+{ #category : #tests }
 ToInnerWindowTest >> testPaneFillsWindowAddedToOpenSpace [
 
 	| window handles |

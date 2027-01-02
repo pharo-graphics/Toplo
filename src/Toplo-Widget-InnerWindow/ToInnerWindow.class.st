@@ -55,9 +55,6 @@ ToInnerWindow >> defaultTopBarElement [
 	topBar addEventHandler: (BlEventHandler
 			 on: BlDoubleClickEvent
 			 do: [ self maximize ]).
-	topBar addEventHandler: (BlEventHandler
-			 on: BlMouseDownEvent
-			 do: [ self toFront ]).
 	closeButton := ToIconicRemoveButton new
 		               id: #'close-button';
 		               yourself.
@@ -112,7 +109,9 @@ ToInnerWindow >> initialize [
 	self extent: self defaultExtent.
 	self initializeTopBarElement.
 	self initializePaneElement.
-	self initializeHandles
+	self initializeHandles.
+	"A filter, because my content can consume the event."
+	self addEventFilterOn: BlMouseDownEvent do: [ self toFront ]
 ]
 
 { #category : #initialization }
@@ -186,6 +185,15 @@ ToInnerWindow >> title: aString [
 ToInnerWindow >> titleLabel [
 
 	^ topBarElement childWithId: #'title-label' ifNone: [  ]
+]
+
+{ #category : #'api - displaying' }
+ToInnerWindow >> toFront [
+	"All the windows have the same elevation, so the last child of my parent is above the others.
+	I swap my place with each sibling above me to keep their order. Removing me and adding me again would make me leave the space, and lose the focus and the drag in progress."
+
+	super toFront.
+	self parentDo: [ :container | (container childIndexOf: self) to: container childrenCount - 1 do: [ :index | container swapChildAt: index with: index + 1 ] ]
 ]
 
 { #category : #accessing }

@@ -23,6 +23,7 @@ ToElementInitializeEventHandler >> elementAddedToSceneGraphEvent: anEvent [
 	addedToSceneGraph ifTrue: [ ^ self ].
 	addedToSceneGraph := true.
 	target := anEvent currentTarget.
+	target prepareConfiguration.
 	target applyConfiguration.
 	target ensuredSkinManager requestNewSkinIn: target.
 	target spaceDo: [ :sp | sp checkToploPhases ].

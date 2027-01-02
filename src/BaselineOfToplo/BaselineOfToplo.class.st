@@ -147,6 +147,8 @@ BaselineOfToplo >> registerPackages: spec [
 				#( #Toplo #'Toplo-Widget-Album' #'Toplo-Widget-Button'
 				   #'Toplo-Widget-Image' #'Toplo-Widget-Pane' #'Toplo-Theme' ) ].
 
+	spec package: #'Toplo-Widget-InnerWindow-Tests' with: [ spec requires: #( #'Toplo-Tests' #'Toplo-Widget-InnerWindow' ) ].
+
 	spec package: #'Toplo-Widget-List' with: [
 			spec requires:
 				#( #Toplo #'Toplo-Widget-Pane' #'Toplo-Widget-Button'

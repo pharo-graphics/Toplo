@@ -1,6 +1,9 @@
 Class {
 	#name : #ToWholeSelectionCommand,
 	#superclass : #ToSelectionAddRemoveCommand,
+	#instVars : [
+		'itemCountWhenAdded'
+	],
 	#category : #'Toplo-Widget-List-Command'
 }
 
@@ -20,6 +23,21 @@ ToWholeSelectionCommand class >> remove [
 		  yourself
 ]
 
+{ #category : #'private - adding' }
+ToWholeSelectionCommand >> addedIn: aCommandApplier [
+
+	super addedIn: aCommandApplier.
+	itemCountWhenAdded := selectionModel itemCount
+]
+
+{ #category : #application }
+ToWholeSelectionCommand >> afterItemChange: anItemChangeCommand [
+	"The items added after me are not concerned by my selection. There is nothing to do for a deselection, because they are not selected."
+
+	operation isAdd ifFalse: [ ^ self ].
+	^ (self withIndexes: (1 to: itemCountWhenAdded)) afterItemChange: anItemChangeCommand
+]
+
 { #category : #'private - hook' }
 ToWholeSelectionCommand >> applyWithOperator: anOperator [
 
@@ -33,9 +51,9 @@ ToWholeSelectionCommand >> indexes [
 	^ 1 to: selectionModel itemCount
 ]
 
-{ #category : #testing }
-ToWholeSelectionCommand >> selectsBeyond: anItemCount [
+{ #category : #application }
+ToWholeSelectionCommand >> withoutIndexesBeyond: anItemCount [
 	"I always apply to the current whole list"
 
-	^ false
+	^ self
 ]

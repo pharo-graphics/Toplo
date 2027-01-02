@@ -161,9 +161,20 @@ ToBeeTheme >> declareBorderStyleWithTokenDefault: aDefaultColorToken tokenHover:
 ]
 
 { #category : #'rules declaring - button' }
+ToBeeTheme >> declareButtonImageRules [
+	"The icon and the end element of a button are in a container, so the button is at depth 2."
+
+	self select: (ToImage asTypeSelector withParent: ToButton asTypeSelector || ToToggleButton asTypeSelector atDepth: 2) style: [
+		self
+			when: ToDisabledSkinEvent write: (self property: #formDimmed) with: true;
+			when: ToEnabledSkinEvent write: (self property: #formDimmed) with: false ]
+]
+
+{ #category : #'rules declaring - button' }
 ToBeeTheme >> declareButtonRules [
 
 	self declareLabeledIconInButtonRules.
+	self declareButtonImageRules.
 
 	self select: self buttonSelector style: [
 		self declareCommonButtonRules.

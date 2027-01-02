@@ -14,6 +14,12 @@ ToListElementCompositeCommand >> addedIn: aCommandApplier [
 	commands do: [ :c | c addedIn: self ]
 ]
 
+{ #category : #application }
+ToListElementCompositeCommand >> afterItemChange: anItemChangeCommand [
+
+	commands := commands collect: [ :command | command afterItemChange: anItemChangeCommand ]
+]
+
 { #category : #accessing }
 ToListElementCompositeCommand >> indexes [
 
@@ -31,4 +37,10 @@ ToListElementCompositeCommand >> selectionModel [
 ToListElementCompositeCommand >> selectionModel: aSelectionModel [
 
 	selectionModel := aSelectionModel
+]
+
+{ #category : #application }
+ToListElementCompositeCommand >> withoutIndexesBeyond: anItemCount [
+
+	commands := commands collect: [ :command | command withoutIndexesBeyond: anItemCount ]
 ]

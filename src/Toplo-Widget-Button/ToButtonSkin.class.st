@@ -10,12 +10,15 @@ ToButtonSkin >> disabledSkinEvent: anEvent [
 	super disabledSkinEvent: anEvent.
 	anEvent elementDo: [ :e |
 		e iconDo: [ :ic |
-			ic adaptToColor: (e valueOfTokenNamed: #'color-text-disabled') ].
+			ic
+				adaptToColor: (e valueOfTokenNamed: #'color-text-disabled');
+				formDimmed: true ].
 		e endElementDo: [ :ic |
 			(ic respondsTo: #adaptToColor:) ifTrue: [
-				ic adaptToColor: (e valueOfTokenNamed: #'color-text-disabled') ] ].
-		e labelDo: [ :lab |
-			lab foreground: (e valueOfTokenNamed: #'color-text-disabled') ] ]
+				ic
+					adaptToColor: (e valueOfTokenNamed: #'color-text-disabled');
+					formDimmed: true ] ].
+		e labelDo: [ :lab | lab foreground: (e valueOfTokenNamed: #'color-text-disabled') ] ]
 ]
 
 { #category : #'event handling' }
@@ -23,18 +26,16 @@ ToButtonSkin >> enabledSkinEvent: anEvent [
 
 	super enabledSkinEvent: anEvent.
 	anEvent elementDo: [ :e |
+		e iconDo: [ :ic | ic formDimmed: false ].
 		e isMenuButton ifFalse: [
-			(e hasStamp: #borderless) ifFalse: [
-				e border: (BlBorder
-						 paint: (e valueOfTokenNamed: #'color-border')
-						 width: (e valueOfTokenNamed: #'line-width')) ].
-			e iconDo: [ :ic |
-				ic adaptToColor: (e valueOfTokenNamed: #'color-text') ] ].
+			(e hasStamp: #borderless) ifFalse: [ e border: (BlBorder paint: (e valueOfTokenNamed: #'color-border') width: (e valueOfTokenNamed: #'line-width')) ].
+			e iconDo: [ :ic | ic adaptToColor: (e valueOfTokenNamed: #'color-text') ] ].
 		e endElementDo: [ :ic |
 			(ic respondsTo: #adaptToColor:) ifTrue: [
-				ic adaptToColor: (e valueOfTokenNamed: #'color-text') ] ].
-		e labelDo: [ :lab |
-			lab foreground: (e valueOfTokenNamed: #'color-text') ] ]
+				ic
+					adaptToColor: (e valueOfTokenNamed: #'color-text');
+					formDimmed: false ] ].
+		e labelDo: [ :lab | lab foreground: (e valueOfTokenNamed: #'color-text') ] ]
 ]
 
 { #category : #'event handling' }

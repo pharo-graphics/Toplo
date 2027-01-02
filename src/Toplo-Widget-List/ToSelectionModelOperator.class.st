@@ -11,14 +11,12 @@ Class {
 ToSelectionModelOperator >> addIndexesSelectionCommand: aCommand [
 
 	| indexes |
+	aCommand operation deselectAllBefore ifTrue: [ aCommand selectionModel deselectAll ].
 	indexes := aCommand indexes.
 	indexes ifEmpty: [
 		self changeCurrentIndexWith: 0.
 		^ self ].
-	aCommand operation deselectAllBefore ifTrue: [
-		aCommand selectionModel deselectAll ].
-	indexes do: [ :i |
-		aCommand selectionModel selectIndex: i ].
+	indexes do: [ :i | aCommand selectionModel selectIndex: i ].
 	self changeCurrentIndexWith: indexes last
 ]
 

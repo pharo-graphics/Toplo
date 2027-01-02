@@ -151,6 +151,65 @@ ToButtonTest >> testClickWithoutAction [
 ]
 
 { #category : #tests }
+ToButtonTest >> testDisabledButtonDimsFormEndElement [
+
+	| button |
+	button := ToButton new.
+	button endElement: (ToImage inner: (self iconNamed: #delete)).
+	space deferAndSettle: [ space root addChild: button ].
+	self assert: button endElement innerImage opacity equals: 1.0.
+
+	space deferAndSettle: [ button disable ].
+	self assert: button endElement innerImage opacity equals: 0.5.
+
+	space deferAndSettle: [ button enable ].
+	self assert: button endElement innerImage opacity equals: 1.0
+]
+
+{ #category : #tests }
+ToButtonTest >> testDisabledButtonDimsFormIcon [
+
+	| button |
+	button := ToButton new.
+	button iconImage: (self iconNamed: #delete).
+	space deferAndSettle: [ space root addChild: button ].
+	self assert: button icon innerImage opacity equals: 1.0.
+
+	space deferAndSettle: [ button disable ].
+	self assert: button icon innerImage opacity equals: 0.5.
+
+	space deferAndSettle: [ button enable ].
+	self assert: button icon innerImage opacity equals: 1.0
+]
+
+{ #category : #tests }
+ToButtonTest >> testDisabledButtonDimsNewFormIcon [
+
+	| button |
+	button := ToButton new.
+	button disable.
+	space deferAndSettle: [ space root addChild: button ].
+
+	space deferAndSettle: [ button iconImage: (self iconNamed: #delete) ].
+	self assert: button icon innerImage opacity equals: 0.5.
+
+	space deferAndSettle: [ button icon innerImage: (self iconNamed: #add) ].
+	self assert: button icon innerImage opacity equals: 0.5
+]
+
+{ #category : #tests }
+ToButtonTest >> testDisabledButtonDoesNotDimSvgIconTwice [
+	"The color of a disabled icon is already translucent."
+
+	| button |
+	button := ToButton new.
+	button iconImage: ToMiscellaneousIcons filled_pending_work.
+	button disable.
+	space deferAndSettle: [ space root addChild: button ].
+	self assert: button icon innerImage opacity equals: 1.0
+]
+
+{ #category : #tests }
 ToButtonTest >> testLabelKeepsTheColorsOfItsText [
 
 	| button text |

@@ -7,12 +7,6 @@ Trait {
 }
 
 { #category : #'t - postponed command manager' }
-TToPostponedCommandManager >> addFinalStepCommand: aCommand [
-
-	self finalStepCommands add: aCommand
-]
-
-{ #category : #'t - postponed command manager' }
 TToPostponedCommandManager >> consumeFinalStepCommand: aCommand in: anElement [
 
 	self dispatchCommand: aCommand to: anElement.
@@ -53,7 +47,7 @@ TToPostponedCommandManager >> nextFinalStepCommand [
 { #category : #'t - postponed command manager' }
 TToPostponedCommandManager >> postponeCommand: aCommand [
 
-	self addFinalStepCommand: aCommand 
+	aCommand waitIn: self finalStepCommands
 ]
 
 { #category : #'t - postponed command manager' }

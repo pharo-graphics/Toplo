@@ -7,6 +7,14 @@ Class {
 	#category : #'Toplo-Widget-List-Command'
 }
 
+{ #category : #application }
+ToSelectionAddRemoveCommand >> afterItemChange: anItemChangeCommand [
+
+	^ self withIndexes: (self indexes
+		   collect: [ :index | anItemChangeCommand newIndexOf: index ]
+		   thenReject: [ :index | index isNil ])
+]
+
 { #category : #accessing }
 ToSelectionAddRemoveCommand >> indexes [
 
@@ -25,9 +33,21 @@ ToSelectionAddRemoveCommand >> operation: aSelectionOperation [
 	operation := aSelectionOperation
 ]
 
-{ #category : #testing }
-ToSelectionAddRemoveCommand >> selectsBeyond: anItemCount [
+{ #category : #private }
+ToSelectionAddRemoveCommand >> withIndexes: someIndexes [
+	"Answer a command that does the same as me on someIndexes."
+
+	^ ToIndexesSelectionCommand new
+		  indexes: someIndexes;
+		  operation: operation;
+		  selectionModel: selectionModel;
+		  yourself
+]
+
+{ #category : #application }
+ToSelectionAddRemoveCommand >> withoutIndexesBeyond: anItemCount [
 	"Only additions are concerned, removals beyond anItemCount are harmless"
 
-	^ operation isAdd and: [ self indexes anySatisfy: [ :i | i > anItemCount ] ]
+	(operation isAdd and: [ self indexes anySatisfy: [ :index | index > anItemCount ] ]) ifFalse: [ ^ self ].
+	^ self withIndexes: (self indexes select: [ :index | index <= anItemCount ])
 ]

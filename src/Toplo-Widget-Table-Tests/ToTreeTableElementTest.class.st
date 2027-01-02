@@ -134,6 +134,30 @@ ToTreeTableElementTest >> testExpandWithSelectionBeforeExpandedWrapper [
 ]
 
 { #category : #tests }
+ToTreeTableElementTest >> testRecordCellsWidthKeepsTheIndentOfTheRows [
+	"The first cell of a row starts after the indent of the row, and ends with the first column."
+
+	| headerCell childCells |
+	space deferAndSettle: [
+		tree columns: {
+			(ToTableColumn new
+				 title: 'Name';
+				 key: 'name';
+				 dataIndex: #yourself;
+				 yourself).
+			(ToTableColumn new
+				 title: 'Size';
+				 key: 'size';
+				 dataIndex: #size;
+				 yourself) }.
+		tree dataSource second expand ].
+	space deferAndSettle: [ tree recordCellsWidth ].
+	headerCell := tree header cellContainerAt: 1.
+	childCells := (tree list nodes detect: [ :node | node holder dataItem = #B ]) cellContainers.
+	self assert: (childCells first bounds inParent: tree) right equals: (headerCell bounds inParent: tree) right
+]
+
+{ #category : #tests }
 ToTreeTableElementTest >> testSortKeepsTheSelectionOfEqualItems [
 	"The items #A and #B have an equal child."
 

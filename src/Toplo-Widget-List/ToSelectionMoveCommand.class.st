@@ -13,14 +13,23 @@ Class {
 	#category : #'Toplo-Widget-List-Command'
 }
 
+{ #category : #application }
+ToSelectionMoveCommand >> afterItemChange: anItemChangeCommand [
+
+	^ ToSelectionItemChangesCommand new
+		  addCommand: self;
+		  addCommand: anItemChangeCommand;
+		  yourself
+]
+
 { #category : #'private - hook' }
-ToSelectionMoveCommand >> applicationResquestIn: aSelecter [
+ToSelectionMoveCommand >> applyWithOperator: anOperator [
 	"The former changes of the items are only applied to the selection now."
 
-	self indexes: (aSelecter selectedIndexes
-		 select: [ :index | index <= newIndexes size ]
-		 thenCollect: [ :index | newIndexes at: index ]).
-	super applicationResquestIn: aSelecter
+	self indexes: (selectionModel selectedIndexes
+		 collect: [ :index | self newIndexOf: index ]
+		 thenReject: [ :index | index isNil ]).
+	super applyWithOperator: anOperator
 ]
 
 { #category : #initialization }
@@ -31,6 +40,19 @@ ToSelectionMoveCommand >> initialize [
 	operation := ToAddSelectionOperation new
 		             deselectAllBefore: true;
 		             yourself
+]
+
+{ #category : #testing }
+ToSelectionMoveCommand >> isItemChange [
+
+	^ true
+]
+
+{ #category : #accessing }
+ToSelectionMoveCommand >> newIndexOf: anIndex [
+	"Answer where the item that was at anIndex is now, or nil if it is gone."
+
+	^ newIndexes at: anIndex ifAbsent: [ nil ]
 ]
 
 { #category : #accessing }

@@ -7,6 +7,14 @@ Class {
 	#category : #'Toplo-Widget-List-Command'
 }
 
+{ #category : #application }
+ToSelectionCopyFromCommand >> afterItemChange: anItemChangeCommand [
+	"The selection to copy belongs to somebody else, so I change a copy of it."
+
+	sourceSelectionModel := sourceSelectionModel copy.
+	sourceSelectionModel followItemChange: anItemChangeCommand
+]
+
 { #category : #'private - hook' }
 ToSelectionCopyFromCommand >> applyWithOperator: anOperator [
 

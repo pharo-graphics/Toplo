@@ -8,6 +8,15 @@ Class {
 	#category : #'Toplo-Widget-List-Command'
 }
 
+{ #category : #application }
+ToSelectionShiftCommand >> afterItemChange: anItemChangeCommand [
+
+	^ ToSelectionItemChangesCommand new
+		  addCommand: self;
+		  addCommand: anItemChangeCommand;
+		  yourself
+]
+
 { #category : #'private - hook' }
 ToSelectionShiftCommand >> applyWithOperator: anOperator [
 
@@ -33,6 +42,12 @@ ToSelectionShiftCommand >> indexes [
 	^ {  }
 ]
 
+{ #category : #testing }
+ToSelectionShiftCommand >> isItemChange [
+
+	^ true
+]
+
 { #category : #accessing }
 ToSelectionShiftCommand >> itemCount [
 
@@ -43,6 +58,16 @@ ToSelectionShiftCommand >> itemCount [
 ToSelectionShiftCommand >> itemCount: anInteger [
 
 	itemCount := anInteger
+]
+
+{ #category : #accessing }
+ToSelectionShiftCommand >> newIndexOf: anIndex [
+	"Answer where the item that was at anIndex is now, or nil if it is gone."
+
+	| newIndex |
+	anIndex < fromIndex ifTrue: [ ^ anIndex ].
+	newIndex := anIndex + itemCount.
+	^ newIndex >= fromIndex ifTrue: [ newIndex ]
 ]
 
 { #category : #application }

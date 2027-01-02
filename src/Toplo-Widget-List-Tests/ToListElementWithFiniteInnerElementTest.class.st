@@ -872,6 +872,19 @@ ToListElementWithFiniteInnerElementTest >> testSelectAndScrollToPrevious [
 		equals: #( 2 3 4 )
 ]
 
+{ #category : #'test - selection' }
+ToListElementWithFiniteInnerElementTest >> testSelectBeforeRemovingAnotherItemInTheSameFrame [
+
+	| list |
+	list := ToListElement finite.
+	list dataAccessor addAll: #( 3 1 2 ).
+	space deferAndSettle: [ space root addChild: list ].
+	space deferAndSettle: [
+		list selecter selectOnlyIndex: 3.
+		list dataAccessor removeAt: 1 ].
+	self assert: list selecter selectedIndexes asArray equals: #( 2 )
+]
+
 { #category : #'test selection - adding/removing' }
 ToListElementWithFiniteInnerElementTest >> testSelectionAfterLastRemoval [
 

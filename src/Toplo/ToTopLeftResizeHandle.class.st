@@ -8,9 +8,7 @@ Class {
 ToTopLeftResizeHandle >> applyConfiguration [
 
 	super applyConfiguration.
-	self constraintsDo: [ :c |
-			c anchors add: (c anchors topLeftAnchor on:
-					 gripTarget topLeftAnchor - self thickness asPoint) ]
+	self constraintsDo: [ :c | c anchors add: (c anchors topLeftAnchor on: gripTarget topLeftAnchor) ]
 ]
 
 { #category : #accessing }

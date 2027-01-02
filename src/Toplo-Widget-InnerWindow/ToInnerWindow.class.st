@@ -55,9 +55,6 @@ ToInnerWindow >> defaultTopBarElement [
 	topBar addEventHandler: (BlEventHandler
 			 on: BlDoubleClickEvent
 			 do: [ self maximize ]).
-	topBar addEventHandler: (BlEventHandler
-			 on: BlMouseDownEvent
-			 do: [ self toFront ]).
 	closeButton := ToIconicRemoveButton new
 		               id: #'close-button';
 		               yourself.
@@ -69,7 +66,7 @@ ToInnerWindow >> defaultTopBarElement [
 
 	fill1 := BlElement new constraintsDo: [ :c |
 			         c vertical exact: 1.
-			         c horizontal exact: 6 ].
+			         c horizontal exact: 12 ].
 	fill2 := BlElement new constraintsDo: [ :c |
 			         c vertical exact: 1.
 			         c horizontal matchParent ].
@@ -78,7 +75,7 @@ ToInnerWindow >> defaultTopBarElement [
 			         c horizontal matchParent ].
 	fill4 := BlElement new constraintsDo: [ :c |
 			         c vertical exact: 1.
-			         c horizontal exact: 8 ].
+			         c horizontal exact: 12 ].
 	titleLabel := ToLabel new
 		              id: #'title-label';
 		              text: self defaultTitle;
@@ -112,22 +109,24 @@ ToInnerWindow >> initialize [
 	self extent: self defaultExtent.
 	self initializeTopBarElement.
 	self initializePaneElement.
-	self initializeHandles
+	self initializeHandles.
+	"A filter, because my content can consume the event."
+	self addEventFilterOn: BlMouseDownEvent do: [ self toFront ]
 ]
 
 { #category : #initialization }
 ToInnerWindow >> initializeHandles [
+	"The corners are the last, to be above the ends of the borders."
 
 	{
-		ToBottomRightResizeHandle.
-		ToBottomLeftResizeHandle.
-		ToTopRightResizeHandle.
-		ToTopLeftResizeHandle.
 		ToRightResizeHandle.
 		ToLeftResizeHandle.
 		ToBottomResizeHandle.
-		ToTopResizeHandle } do: [ :eachClass |
-		eachClass new attachToParent: self ]
+		ToTopResizeHandle.
+		ToBottomRightResizeHandle.
+		ToBottomLeftResizeHandle.
+		ToTopRightResizeHandle.
+		ToTopLeftResizeHandle } do: [ :handleClass | handleClass new attachToParent: self ]
 ]
 
 { #category : #initialization }
@@ -186,6 +185,15 @@ ToInnerWindow >> title: aString [
 ToInnerWindow >> titleLabel [
 
 	^ topBarElement childWithId: #'title-label' ifNone: [  ]
+]
+
+{ #category : #'api - displaying' }
+ToInnerWindow >> toFront [
+	"All the windows have the same elevation, so the last child of my parent is above the others.
+	I swap my place with each sibling above me to keep their order. Removing me and adding me again would make me leave the space, and lose the focus and the drag in progress."
+
+	super toFront.
+	self parentDo: [ :container | (container childIndexOf: self) to: container childrenCount - 1 do: [ :index | container swapChildAt: index with: index + 1 ] ]
 ]
 
 { #category : #accessing }

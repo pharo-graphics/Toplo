@@ -20,6 +20,13 @@ ToSelectableLabelSkin >> focusBorderIn: anAlbum [
 		  width: (anAlbum valueOfTokenNamed: #'focus-border-width')
 ]
 
+{ #category : #accessing }
+ToSelectableLabelSkin >> horizontalPaddingIn: anAlbum [
+	"My border is transparent, so the text stays close to what is around the label."
+
+	^ anAlbum valueOfTokenNamed: #'padding-content-HS'
+]
+
 { #category : #'event handling' }
 ToSelectableLabelSkin >> hoveredSkinEvent: anEvent [
 

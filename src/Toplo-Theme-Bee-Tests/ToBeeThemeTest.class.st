@@ -12,6 +12,31 @@ ToBeeThemeTest >> setUp [
 ]
 
 { #category : #tests }
+ToBeeThemeTest >> testButtonDimsItsFormsWhenDisabled [
+
+	{
+		ToButton new.
+		ToToggleButton new } do: [ :button |
+			button
+				iconImage: (self iconNamed: #delete);
+				endElement: (ToImage inner: (self iconNamed: #delete)).
+			space deferAndSettle: [ space root addChild: button ].
+			self assert: button icon innerImage opacity equals: 1.0.
+			self assert: button endElement innerImage opacity equals: 1.0.
+
+			space deferAndSettle: [ button disable ].
+			self assert: button icon innerImage opacity equals: 0.5.
+			self assert: button endElement innerImage opacity equals: 0.5.
+
+			space deferAndSettle: [ button iconImage: (self iconNamed: #add) ].
+			self assert: button icon innerImage opacity equals: 0.5.
+
+			space deferAndSettle: [ button enable ].
+			self assert: button icon innerImage opacity equals: 1.0.
+			self assert: button endElement innerImage opacity equals: 1.0 ]
+]
+
+{ #category : #tests }
 ToBeeThemeTest >> testButtonLabelKeepsTheColorsOfItsText [
 
 	| button text |
@@ -21,6 +46,18 @@ ToBeeThemeTest >> testButtonLabelKeepsTheColorsOfItsText [
 	space deferAndSettle: [ space root addChild: button ].
 	self assertCollection: (button label text attributesAt: 1) includesAll: { (BlTextForegroundAttribute paint: Color red) }.
 	self assertCollection: (button label text attributesAt: 5) includesAll: { (BlTextForegroundDefaultAttribute paint: (button valueOfTokenNamed: #'color-text')) }
+]
+
+{ #category : #tests }
+ToBeeThemeTest >> testCanReadTheFormDimmedProperty [
+
+	| property image |
+	property := space toTheme styleSheet writablePropertyNamed: #formDimmed.
+	image := ToImage new.
+	self deny: (property read: image).
+
+	property write: true to: image.
+	self assert: (property read: image)
 ]
 
 { #category : #tests }

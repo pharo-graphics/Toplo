@@ -32,9 +32,18 @@ ToToggleButtonSkin >> disabledSkinEvent: anEvent [
 
 	super disabledSkinEvent: anEvent.
 	anEvent elementDo: [ :e |
-		e iconDo: [ :ic | ic adaptToColor: (e valueOfTokenNamed: #'color-text-disabled') ].
-		e endElementDo: [ :ic | (ic respondsTo: #adaptToColor:) ifTrue: [ ic adaptToColor: (e valueOfTokenNamed: #'color-text-disabled') ] ].
-		e background: (e valueOfTokenNamed: (e isChecked ifTrue: [ #'color-primary-selection-disabled' ] ifFalse: [ #'color-bg-container-disabled' ])).
+		e iconDo: [ :ic |
+			ic
+				adaptToColor: (e valueOfTokenNamed: #'color-text-disabled');
+				formDimmed: true ].
+		e endElementDo: [ :ic |
+			(ic respondsTo: #adaptToColor:) ifTrue: [
+				ic
+					adaptToColor: (e valueOfTokenNamed: #'color-text-disabled');
+					formDimmed: true ] ].
+		e background: (e valueOfTokenNamed: (e isChecked
+			  ifTrue: [ #'color-primary-selection-disabled' ]
+			  ifFalse: [ #'color-bg-container-disabled' ])).
 		e labelDo: [ :lab |
 			lab foreground: (e valueOfTokenNamed: #'color-text-disabled').
 			lab applyStyle ] ]
@@ -45,22 +54,23 @@ ToToggleButtonSkin >> enabledSkinEvent: anEvent [
 
 	super enabledSkinEvent: anEvent.
 	anEvent elementDo: [ :e |
-			e iconDo: [ :ic |
-				ic adaptToColor: (e valueOfTokenNamed: #'color-text') ].
-			e endElementDo: [ :ic |
-					(ic respondsTo: #adaptToColor:) ifTrue: [
-						ic adaptToColor: (e valueOfTokenNamed: #'color-text') ] ].
-			e isMenuButton
-				ifTrue: [ e background: BlBackground transparent ]
-				ifFalse: [
-						e background: (e valueOfTokenNamed: #'color-primary-unchecked').
-						(e hasStamp: #borderless) ifFalse: [
-								e border: (BlBorder
-										 paint: (e valueOfTokenNamed: #'color-border')
-										 width: (e valueOfTokenNamed: #'line-width')) ] ].
-			e labelDo: [ :lab |
-					lab foreground: (e valueOfTokenNamed: #'color-text').
-					lab applyStyle ] ]
+		e iconDo: [ :ic |
+			ic
+				adaptToColor: (e valueOfTokenNamed: #'color-text');
+				formDimmed: false ].
+		e endElementDo: [ :ic |
+			(ic respondsTo: #adaptToColor:) ifTrue: [
+				ic
+					adaptToColor: (e valueOfTokenNamed: #'color-text');
+					formDimmed: false ] ].
+		e isMenuButton
+			ifTrue: [ e background: BlBackground transparent ]
+			ifFalse: [
+				e background: (e valueOfTokenNamed: #'color-primary-unchecked').
+				(e hasStamp: #borderless) ifFalse: [ e border: (BlBorder paint: (e valueOfTokenNamed: #'color-border') width: (e valueOfTokenNamed: #'line-width')) ] ].
+		e labelDo: [ :lab |
+			lab foreground: (e valueOfTokenNamed: #'color-text').
+			lab applyStyle ] ]
 ]
 
 { #category : #'event handling' }

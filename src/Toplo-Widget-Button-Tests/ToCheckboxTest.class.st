@@ -89,6 +89,28 @@ ToCheckboxTest >> testClickWhenTheSkinChangesBetweenMouseDownAndMouseUp [
 ]
 
 { #category : #tests }
+ToCheckboxTest >> testDisabledToggleButtonDimsFormIcon [
+
+	#( true false ) do: [ :checked |
+		| toggleButton |
+		toggleButton := ToToggleButton new.
+		toggleButton
+			iconImage: (self iconNamed: #delete);
+			checked: checked.
+		space deferAndSettle: [ space root addChild: toggleButton ].
+		self assert: toggleButton icon innerImage opacity equals: 1.0.
+
+		space deferAndSettle: [ toggleButton disable ].
+		self assert: toggleButton icon innerImage opacity equals: 0.5.
+
+		space deferAndSettle: [ toggleButton checked: checked not ].
+		self assert: toggleButton icon innerImage opacity equals: 0.5.
+
+		space deferAndSettle: [ toggleButton enable ].
+		self assert: toggleButton icon innerImage opacity equals: 1.0 ]
+]
+
+{ #category : #tests }
 ToCheckboxTest >> testHasNoBackground [
 
 	self assertHasNoBackgroundInAnyState: ToCheckbox new

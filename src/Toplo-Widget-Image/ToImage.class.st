@@ -1,7 +1,7 @@
 "
 I am a Toplo element that shows an image. I take an image source (a `Form`, an SVG document as a string, or any object that answers an element to `asElement`) and convert it into an inner element that I display centered. I give Toplo one kind of element for icons and pictures, whatever their source, that skins can recolor and widgets can lay out like any other element.
 
-`inner:` creates me with a source and `innerImage:` changes it; `sourceImage` answers the source and `innerImage` the element built from it. `fit:` scales a form in my bounds. `innerImageColor:` recolors me and `adaptToColor:` lets a skin recolor me when the setting allows it.
+`inner:` creates me with a source and `innerImage:` changes it; `sourceImage` answers the source and `innerImage` the element built from it. `fit:` scales a form in my bounds. `innerImageColor:` recolors me and `adaptToColor:` lets a skin recolor me when the setting allows it. `formDimmed:` makes a form pale, for a disabled widget.
 
 ## Examples
 
@@ -17,14 +17,14 @@ ToImage scriptImageSources.
 - I keep the source and the inner element apart. The source is what clients gave and can give again (`sourceImage`), for example to build a new image from the same source instead of moving me to another parent. The inner element is a private conversion: a `Form` becomes a `BlImageElement`, an SVG string becomes the element built by `BlSvgConverter`, and any other object becomes `asElement`. I tag the inner element with an id (`ToImage class>>formInnerImageId`, `svgInnerImageId`, `unknownInnerImageId`) so that `innerFormImage` and `innerSvgImage` know what they hold.
 - A form keeps its extent by default (`BlImageFit none`), because most forms are icons. With another `fit:`, such as `BlImageFit contain`, it takes the width and the height that are given to me, and chooses the one that is not given.
 - Setting the same source again does nothing, so skins and widgets can send `innerImage:` on each update without rebuilding the element.
-- Recoloring depends on the kind of source. An SVG image colors its leaf elements. A form is replaced by a copy with the new color and the alpha of the original, so its shape stays. Skins send `adaptToColor:` when the foreground changes (hovered, pressed, disabled); it recolors SVG images but leaves forms alone unless the `allowFormColorChange` setting (Toplo settings, off by default) is on, since most forms are colored pictures rather than glyphs.
+- Recoloring depends on the kind of source. An SVG image colors its leaf elements. A form is replaced by a copy with the new color and the alpha of the original, so its shape stays. Skins send `adaptToColor:` when the foreground changes (hovered, pressed, disabled); it recolors SVG images but leaves forms alone unless the `allowFormColorChange` setting (Toplo settings, off by default) is on, since most forms are colored pictures rather than glyphs. This is why a skin also sends `formDimmed:` when its widget is disabled: a form then becomes translucent and keeps its colors. An SVG image ignores it, because it already takes the translucent color of a disabled text.
 - I prevent mouse events on my children, so that a click on the picture targets me: widgets that contain me (buttons, menu items) see me as a leaf.
 - `fromUrl:` loads a remote image in a background process. It shows a pending icon at once, tries up to five times, and shows a close icon if it fails. `terminateLoader` stops the loading.
 
 ## Usage
 
 1. Icon providers create me: `ToLocationIconProvider>>iconNamed:ifAbsent:` and `ToImportedIconProvider class>>iconNamed:ifAbsent:` answer me wrapping their icon. Widgets wrap a raw source in me: `ToButton>>iconImage:` and `TToLabeledIcon>>iconImage:` send `ToImage inner:` when they do not get a `ToImage`. `TToImageHolder>>initializeAsImageHolder` gives each `ToIcon` an empty one.
-2. My container keeps me as a child. Skins recolor me: `ToButtonSkin` and `ToMenuItemSkin` send `adaptToColor:`, `ToCheckboxSkin` sends `innerImageColor:`.
+2. My container keeps me as a child. Skins recolor me: `ToButtonSkin` and `ToMenuItemSkin` send `adaptToColor:`, `ToCheckboxSkin` sends `innerImageColor:`. `ToButtonSkin`, `ToToggleButtonSkin` and a rule of `ToBeeTheme` send `formDimmed:`.
 
 I am mutable: `innerImage:` replaces my child, and colors replace or change the inner element. Like any element, use me from the UI process.
 
@@ -44,7 +44,8 @@ Class {
 		'loader',
 		'innerImageColor',
 		'sourceImage',
-		'fit'
+		'fit',
+		'formDimmed'
 	],
 	#classVars : [
 		'AllowFormColorChange'
@@ -237,6 +238,20 @@ ToImage >> formColor: aColor [
 ]
 
 { #category : #accessing }
+ToImage >> formDimmed [
+
+	^ formDimmed
+]
+
+{ #category : #accessing }
+ToImage >> formDimmed: aBoolean [
+	"Choose if a form is drawn pale, as Morphic does for the icon of a disabled button. It has no effect on the other kinds of sources."
+
+	formDimmed := aBoolean.
+	self updateFormOpacity
+]
+
+{ #category : #accessing }
 ToImage >> formInnerImageId [
 
 	^ self class formInnerImageId
@@ -283,6 +298,7 @@ ToImage >> initialize [
 	super initialize.
 	self fitContent.
 	fit := BlImageFit none.
+	formDimmed := false.
 	innerImage := self defaultInnerImage.
 	self addChild: innerImage.
 	" I ** must be ** considered as a leaf of a UI element tree. Otherwise, click may not work on me. This is why my children are not allowed to manage mouse events. Related to https://github.com/plantec/Toplo/issues/41"
@@ -326,7 +342,9 @@ ToImage >> innerImage: anImage [
 	sourceImage = anImage ifTrue: [ ^ self ].
 	sourceImage := anImage.
 	innerImageColor := nil.
-	innerImage := sourceImage ifNotNil: [ :srcIm | self convertedAsInnerImage: srcIm ] ifNil: [ self defaultInnerImage ].
+	innerImage := sourceImage
+		              ifNotNil: [ :srcIm | self convertedAsInnerImage: srcIm ]
+		              ifNil: [ self defaultInnerImage ].
 	self removeChildren.
 	self addChild: innerImage.
 
@@ -334,7 +352,9 @@ ToImage >> innerImage: anImage [
 		c frame horizontal alignCenter.
 		c frame vertical alignCenter ].
 
-	self updateFormFit.
+	self
+		updateFormFit;
+		updateFormOpacity.
 	innerImage id ifNotNil: [ :id |
 		id asSymbol = self svgInnerImageId ifTrue: [
 			innerImage matchParent.
@@ -440,6 +460,15 @@ ToImage >> updateFormFit [
 	self innerFormImage ifNil: [ ^ self ].
 	innerImage fit: fit.
 	self isFormScaled ifTrue: [ innerImage matchParent ] ifFalse: [ innerImage fitContent ]
+]
+
+{ #category : #'private - conversion' }
+ToImage >> updateFormOpacity [
+
+	self innerFormImage ifNotNil: [
+		innerImage opacity: (formDimmed
+			 ifTrue: [ 0.5 ]
+			 ifFalse: [ 1.0 ]) ]
 ]
 
 { #category : #'inner accessing' }

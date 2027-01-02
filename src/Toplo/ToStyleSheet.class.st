@@ -37,16 +37,10 @@ ToStyleSheet class >> defaultWritablePropertyList [
 		  "buttons"
 		  (ToPseudoProperty new
 			   name: #'button-label-text-foreground';
-			   writer: [ :e :v |
-				   e label ifNotNil: [
-						   e label text attributes:
-								   { (BlTextForegroundDefaultAttribute paint: v) } ] ]).
+			   writer: [ :e :v | e label ifNotNil: [ e label text attributes: { (BlTextForegroundDefaultAttribute paint: v) } ] ]).
 
 		  "others"
-		  (ToPseudoProperty
-			   name: #'border-with-builder'
-			   reader: [ :e | e border ]
-			   writer: [ :e :v | e border: v build ]).
+		  (ToPseudoProperty name: #'border-with-builder' reader: [ :e | e border ] writer: [ :e :v | e border: v build ]).
 
 		  (ToPseudoProperty new
 			   name: #'text-attributes-with-builder';
@@ -54,48 +48,31 @@ ToStyleSheet class >> defaultWritablePropertyList [
 
 		  (ToPseudoProperty new
 			   name: #'label-text-background';
-			   writer: [ :e :v |
-				   e text attributes: { (BlTextBackgroundAttribute paint: v) } ]).
+			   writer: [ :e :v | e text attributes: { (BlTextBackgroundAttribute paint: v) } ]).
 
 		  (ToPseudoProperty new
 			   name: #'label-text-foreground';
-			   writer: [ :e :v |
-				   e text attributes: { (BlTextForegroundDefaultAttribute paint: v) } ]).
+			   writer: [ :e :v | e text attributes: { (BlTextForegroundDefaultAttribute paint: v) } ]).
 
 		  (ToFeatureProperty new name: #innerImage).
 
 		  (ToFeatureProperty new name: #iconImage).
 
+		  (ToFeatureProperty name: #formDimmed).
+
 		  (ToPseudoProperty new
 			   name: #'image-inner-form-color';
-			   writer: [ :e :v |
-				   e
-					   withInnerFormDo: [ :form |
-						   e innerImage:
-								   (form collectColors: [ :color | v alpha: color alpha ]) ]
-					   ifNone: [  ] ]).
+			   writer: [ :e :v | e withInnerFormDo: [ :form | e innerImage: (form collectColors: [ :color | v alpha: color alpha ]) ] ifNone: [ ] ]).
 
 		  (ToFeatureProperty name: #layout).
 
-		  (ToPseudoProperty
-			   name: #'layout-direction'
-			   reader: [ :e | e layout direction ]
-			   writer: [ :e :v | e layout direction: v ]).
+		  (ToPseudoProperty name: #'layout-direction' reader: [ :e | e layout direction ] writer: [ :e :v | e layout direction: v ]).
 
-		  (ToPseudoProperty
-			   name: #'layout-orientation'
-			   reader: [ :e | e layout orientation ]
-			   writer: [ :e :v | e layout orientation: v ]).
+		  (ToPseudoProperty name: #'layout-orientation' reader: [ :e | e layout orientation ] writer: [ :e :v | e layout orientation: v ]).
 
-		  (ToPseudoProperty
-			   name: #'layout-interspace'
-			   reader: [ :e | e layout interspace ]
-			   writer: [ :e :v | e layout interspace: v ]).
+		  (ToPseudoProperty name: #'layout-interspace' reader: [ :e | e layout interspace ] writer: [ :e :v | e layout interspace: v ]).
 
-		  (ToPseudoProperty
-			   name: #'layout-constraints'
-			   reader: [ :e | e constraints ]
-			   writer: [ :e :v | v value: e constraints ]) }
+		  (ToPseudoProperty name: #'layout-constraints' reader: [ :e | e constraints ] writer: [ :e :v | v value: e constraints ]) }
 ]
 
 { #category : #'accessing - writable properties' }

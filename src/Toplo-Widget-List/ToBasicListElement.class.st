@@ -295,9 +295,7 @@ ToBasicListElement >> enabledAtPosition: anInteger [
 { #category : #'t - item' }
 ToBasicListElement >> flagAsDisabled: aBoolean [
 
-	aBoolean ifTrue: [
-			self selecter deselectAll.
-			self secondarySelecter deselectAll ].
+	aBoolean ifTrue: [ self secondarySelecter deselectAll ].
 	super flagAsDisabled: aBoolean
 ]
 
@@ -424,6 +422,13 @@ ToBasicListElement >> isEnabledAtPosition: anInteger [
 ToBasicListElement >> isFakeNodeContainer: aNodeContainer [ 
 
 	^ false
+]
+
+{ #category : #'focus testing' }
+ToBasicListElement >> isFocusable [
+	"The keys change my selection, so the user must not be able to focus me while I am disabled."
+
+	^ super isFocusable and: [ self isEnabled ]
 ]
 
 { #category : #testing }

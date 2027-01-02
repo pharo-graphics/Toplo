@@ -23,15 +23,17 @@ ToListUnselectableSelectionElementEventHandler >> listCheckableNodeUseChanged: a
 	| listElement mode |
 	listElement := anEvent currentTarget.
 	mode := listElement unselectableSelectionMode.
-	listElement useCheckbox 
+	listElement useCheckbox
 		ifTrue: [
-				prevSkinEventClasses := {
-					                        mode selectionSkinEventClass.
-					                        mode deselectionSkinEventClass }.
-				mode withDefaultSelectionSkinEvents ]
+			prevSkinEventClasses := {
+				                        mode selectionSkinEventClass.
+				                        mode deselectionSkinEventClass }.
+			mode withDefaultSelectionSkinEvents ]
 		ifFalse: [
-				mode selectionSkinEventClass: prevSkinEventClasses first.
-				mode deselectionSkinEventClass: prevSkinEventClasses second ]
+			"Without check boxes before, there is no state to come back to."
+			prevSkinEventClasses ifNil: [ ^ self ].
+			mode selectionSkinEventClass: prevSkinEventClasses first.
+			mode deselectionSkinEventClass: prevSkinEventClasses second ]
 ]
 
 { #category : #'element handlers' }

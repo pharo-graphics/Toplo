@@ -259,9 +259,31 @@ ToListElementTest >> testDisable [
 
 	space deferAndSettle: [ l disable ].
 	self assert: l isDisabled.
-	self assert: l selectionModel isEmpty.
+	self assert: l selectionModel selectedIndexes equals: { 2 }.
 	self assert: l secondarySelectionModel isEmpty.
 	l nodeContainersDo: [ :container | self assert: container isDisabled ]
+]
+
+{ #category : #'test node - enablement' }
+ToListElementTest >> testDisabledListKeepsItsSelection [
+
+	| list |
+	list := self openListOf: #( 1 2 3 ).
+	space deferAndSettle: [ list selecter selectOnlyIndex: 2 ].
+	space deferAndSettle: [ list disable ].
+	self assert: list selectionModel selectedIndexes equals: { 2 }.
+
+	list nodeContainers first eventSimulator click.
+	list eventSimulator keyPress: KeyboardKey down.
+	self deny: list hasFocus.
+	self assert: list selectionModel selectedIndexes equals: { 2 }.
+
+	space deferAndSettle: [ list enable ].
+	self assert: list selectionModel selectedIndexes equals: { 2 }.
+
+	list requestFocus.
+	list eventSimulator keyPress: KeyboardKey down.
+	self assert: list selectionModel selectedIndexes equals: { 3 }
 ]
 
 { #category : #'test selection - mode' }
@@ -578,20 +600,20 @@ ToListElementTest >> testEnable [
 	l := ToListElement new.
 	space deferAndSettle: [
 		l matchParent.
-		l dataAccessor addAll: { #A. #B. #C } .
-		l selecter selectOneMoreIndex: 2 .
-		l secondarySelecter selectOneMoreIndex: 3 .
+		l dataAccessor addAll: { #A. #B. #C }.
+		l selecter selectOneMoreIndex: 2.
+		l secondarySelecter selectOneMoreIndex: 3.
 		l disable.
 		space root addChild: l ].
 	self assert: l isDisabled.
-	self assert: l selectionModel isEmpty.
+	self assert: l selectionModel selectedIndexes equals: { 2 }.
 	self assert: l secondarySelectionModel isEmpty.
 
 	l nodeContainersDo: [ :container | self assert: container isDisabled ].
 
 	space deferAndSettle: [ l enable ].
 	self assert: l isEnabled.
-	self assert: l selectionModel isEmpty.
+	self assert: l selectionModel selectedIndexes equals: { 2 }.
 	self assert: l secondarySelectionModel isEmpty.
 	l nodeContainersDo: [ :container | self deny: container isDisabled ]
 ]
@@ -858,6 +880,35 @@ ToListElementTest >> testRemoveAll [
 	space deferAndSettle: [ l dataAccessor removeAll ].
 	self assert: l nodeContainers size equals: 0.
 	self assert: l selectionModel selectedIndexes isEmpty
+]
+
+{ #category : #'tests - data accessor' }
+ToListElementTest >> testRemoveFirstAndLastItems [
+
+	| accessor changes |
+	accessor := (self openListOf: #( 1 2 3 4 5 6 )) dataAccessor.
+	changes := OrderedCollection new.
+	accessor dataSource addEventHandlerOn: ToCollectionChangedEvent do: [ :event | changes add: event interval ].
+
+	self assert: (accessor removeFirst: 2) asArray equals: #( 1 2 ).
+	self assert: (accessor removeLast: 3) asArray equals: #( 4 5 6 ).
+	self assert: accessor asArray equals: #( 3 ).
+	self assert: changes asArray equals: {
+		(1 to: 2).
+		(2 to: 4) }
+]
+
+{ #category : #'tests - data accessor' }
+ToListElementTest >> testReplaceItemsAnnouncesOneChange [
+
+	| accessor changes |
+	accessor := (self openListOf: #( 1 2 3 4 )) dataAccessor.
+	changes := OrderedCollection new.
+	accessor dataSource addEventHandlerOn: ToCollectionChangedEvent do: [ :event | changes add: event interval ].
+
+	accessor replaceFrom: 2 to: 3 with: #( 20 30 40 ).
+	self assert: accessor asArray equals: #( 1 20 30 4 ).
+	self assert: changes asArray equals: { (2 to: 3) }
 ]
 
 { #category : #'test - selection' }

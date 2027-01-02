@@ -133,6 +133,19 @@ ToTableElementTest >> testEnableTypeAheadForwardsToList [
 	self deny: table list isTypeAheadEnabled
 ]
 
+{ #category : #tests }
+ToTableElementTest >> testHeaderCheckboxOfADisabledTableKeepsTheSelection [
+
+	space deferAndSettle: [
+		table list selecter multiple: true.
+		table useCheckbox: true.
+		table list selecter selectOnlyIndex: 2 ].
+	space deferAndSettle: [ table disable ].
+
+	table header nodeContainer startContainer firstChild eventSimulator click.
+	self assert: table list selectionModel selectedIndexes equals: { 2 }
+]
+
 { #category : #running }
 ToTableElementTest >> testNumberOfColumn [
 
@@ -188,6 +201,13 @@ ToTableElementTest >> testSortRequestOfASecondColumnSortsByThisColumnFirst [
 		(1 -> 2).
 		(1 -> 1).
 		(2 -> 1) }
+]
+
+{ #category : #tests }
+ToTableElementTest >> testStopUsingCheckboxesNeverUsed [
+
+	table useCheckbox: false.
+	self deny: table list useCheckbox
 ]
 
 { #category : #tests }

@@ -11,7 +11,7 @@ ToPaneDivider exampleDefault
 
 ## Design Rationale
 
-- I follow my elements instead of keeping a size of my own: after each layout I center myself in the gap between them, so resizing the window, or changing the orientation or direction of the pane, keeps me in place.
+- I follow my elements instead of keeping a size of my own: after each layout I center myself in the gap between them, so resizing the window, or changing the orientation or direction of the pane, keeps me in place. I am gone while one of them is gone.
 - Elements that match their parent keep their size as a weight. Only a drag changes it, so the proportions stay when the pane is resized, and an element that was hidden comes back with its size. Other elements get an explicit width or height.
 - Dragging with Shift resizes only the first element, and gives both elements an explicit size instead of a weight.
 
@@ -28,6 +28,15 @@ ToPaneDivider exampleDefault
 ## Invariants and Assumptions
 
 - My two elements are children of the same pane as me, and stay so as long as I am there. When `ToPane>>replaceChild:with:` replaces one of them, its replacement becomes mine.
+
+## Variables
+
+### Instance variables
+
+- **firstResizedElement** (`BlElement`): the element whose weight or size a drag sets.
+- **secondResizedElement** (`BlElement`): the element on my other side.
+- **resizingHandler** (`ToPaneDividerEventHandler`): listens to the pane and to my two elements, and places me again when they change.
+- **visibilityToRestore** (`BlVisibility`): the visibility I had before one of my elements was gone. It is nil while both are there.
 "
 Class {
 	#name : #ToPaneDivider,
@@ -35,7 +44,8 @@ Class {
 	#instVars : [
 		'firstResizedElement',
 		'secondResizedElement',
-		'resizingHandler'
+		'resizingHandler',
+		'visibilityToRestore'
 	],
 	#category : #'Toplo-Widget-Pane-Core'
 }
@@ -217,7 +227,8 @@ ToPaneDivider >> replaceResizedElement: anElement with: anotherElement [
 
 	firstResizedElement == anElement ifTrue: [ firstResizedElement := anotherElement ].
 	secondResizedElement == anElement ifTrue: [ secondResizedElement := anotherElement ].
-	resizingHandler replaceResizedElement: anElement with: anotherElement
+	resizingHandler replaceResizedElement: anElement with: anotherElement.
+	self updateVisibility
 ]
 
 { #category : #accessing }
@@ -246,6 +257,24 @@ ToPaneDivider >> topResizedElement [
 	^ self firstResizedElement bounds top < self secondResizedElement bounds top
 		  ifTrue: [ self firstResizedElement ]
 		  ifFalse: [ self secondResizedElement ]
+]
+
+{ #category : #accessing }
+ToPaneDivider >> updateVisibility [
+	"I have nothing to separate while one of my elements is gone.
+	I restore the visibility that I had, so the one given by the program stays."
+
+	({
+		 self firstResizedElement.
+		 self secondResizedElement } anySatisfy: [ :element | element visibility = BlVisibility gone ])
+		ifTrue: [
+			visibilityToRestore ifNotNil: [ ^ self ].
+			visibilityToRestore := self visibility.
+			self visibility: BlVisibility gone ]
+		ifFalse: [
+			visibilityToRestore ifNil: [ ^ self ].
+			self visibility: visibilityToRestore.
+			visibilityToRestore := nil ]
 ]
 
 { #category : #accessing }

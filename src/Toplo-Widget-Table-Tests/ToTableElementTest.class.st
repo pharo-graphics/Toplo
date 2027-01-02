@@ -200,6 +200,18 @@ ToTableElementTest >> testEnableTypeAheadForwardsToList [
 ]
 
 { #category : #tests }
+ToTableElementTest >> testHasTheEdgesOfAList [
+	"The headers are inside of the border, so the table has it and not its list of rows."
+
+	| listElement |
+	listElement := ToListElement new.
+	space deferAndSettle: [ space root addChild: listElement ].
+	self assert: table border equals: listElement border.
+	self assert: table geometry cornerRadii equals: listElement geometry cornerRadii.
+	self assert: table list border equals: BlBorder empty
+]
+
+{ #category : #tests }
 ToTableElementTest >> testHeaderCheckboxOfADisabledTableKeepsTheSelection [
 
 	space deferAndSettle: [
@@ -230,6 +242,16 @@ ToTableElementTest >> testResizingASortableColumnDoesNotSort [
 	(table childWithId: #columnDivider) eventSimulator dragBy: 50 @ 0.
 	self assert: container width equals: 250.
 	self assert: table dataAccessor asArray equals: #( b c a )
+]
+
+{ #category : #tests }
+ToTableElementTest >> testShowsItsFocusOnItsBorder [
+
+	space deferAndSettle: [ table list requestFocus ].
+	self assert: table border paint color equals: (table valueOfTokenNamed: #'color-primary').
+	self assert: table list border equals: BlBorder empty.
+	space deferAndSettle: [ table list loseFocus ].
+	self assert: table border paint color equals: (table valueOfTokenNamed: #'color-border')
 ]
 
 { #category : #tests }

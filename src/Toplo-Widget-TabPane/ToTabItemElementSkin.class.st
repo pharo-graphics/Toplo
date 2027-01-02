@@ -35,10 +35,14 @@ ToTabItemElementSkin >> disabledSkinEvent: anEvent [
 	super disabledSkinEvent: anEvent.
 	anEvent elementDo: [ :e |
 		e iconDo: [ :ic |
-			ic adaptToColor: (e valueOfTokenNamed: #'color-text-disabled') ].
+			ic
+				adaptToColor: (e valueOfTokenNamed: #'color-text-disabled');
+				formDimmed: true ].
 		e endElementDo: [ :ic |
 			(ic respondsTo: #adaptToColor:) ifTrue: [
-				ic adaptToColor: (e valueOfTokenNamed: #'color-text-disabled') ] ] ]
+				ic
+					adaptToColor: (e valueOfTokenNamed: #'color-text-disabled');
+					formDimmed: true ] ] ]
 ]
 
 { #category : #'event handling' }
@@ -47,10 +51,14 @@ ToTabItemElementSkin >> enabledSkinEvent: anEvent [
 	super enabledSkinEvent: anEvent.
 	anEvent elementDo: [ :e |
 		e iconDo: [ :ic |
-			ic adaptToColor: (e valueOfTokenNamed: #'color-text') ].
+			ic
+				adaptToColor: (e valueOfTokenNamed: #'color-text');
+				formDimmed: false ].
 		e endElementDo: [ :ic |
 			(ic respondsTo: #adaptToColor:) ifTrue: [
-				ic adaptToColor: (e valueOfTokenNamed: #'color-text') ] ] ]
+				ic
+					adaptToColor: (e valueOfTokenNamed: #'color-text');
+					formDimmed: false ] ] ]
 ]
 
 { #category : #'event handling' }

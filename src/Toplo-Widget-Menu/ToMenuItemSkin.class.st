@@ -10,7 +10,9 @@ ToMenuItemSkin >> disabledSkinEvent: anEvent [
 	super disabledSkinEvent: anEvent.
 	anEvent elementDo: [ :e |
 		e iconDo: [ :ic |
-			ic adaptToColor: (e valueOfTokenNamed: #'color-text-disabled') ].
+			ic
+				adaptToColor: (e valueOfTokenNamed: #'color-text-disabled');
+				formDimmed: true ].
 		e endElementDo: [ :ic |
 			(ic respondsTo: #adaptToColor:) ifTrue: [
 				ic adaptToColor: (e valueOfTokenNamed: #'color-text-disabled') ] ].
@@ -23,6 +25,7 @@ ToMenuItemSkin >> enabledSkinEvent: anEvent [
 
 	super enabledSkinEvent: anEvent.
 	anEvent elementDo: [ :e |
+			e iconDo: [ :ic | ic formDimmed: false ].
 			(self isTogglable and: [ e isChecked ]) ifFalse: [
 					e iconDo: [ :ic |
 						ic adaptToColor: (e valueOfTokenNamed: #'color-text') ].

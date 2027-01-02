@@ -69,6 +69,23 @@ ToTabGroupElementTest >> setUp [
 ]
 
 { #category : #tests }
+ToTabGroupElementTest >> testDisabledItemDimsFormIcon [
+
+	| item |
+	item := ToTabItemElement new
+		        iconImage: (self iconNamed: #delete);
+		        yourself.
+	space deferAndSettle: [ space root addChild: item ].
+	self assert: item icon innerImage opacity equals: 1.0.
+
+	space deferAndSettle: [ item disable ].
+	self assert: item icon innerImage opacity equals: 0.5.
+
+	space deferAndSettle: [ item enable ].
+	self assert: item icon innerImage opacity equals: 1.0
+]
+
+{ #category : #tests }
 ToTabGroupElementTest >> testFiniteItemCheckedBeforeAddedInSpace [
 
 	tabGroup := ToTabGroupElement new.

@@ -126,6 +126,40 @@ ToMenuTest >> testDisableItemBeforeAdding [
 ]
 
 { #category : #tests }
+ToMenuTest >> testDisabledItemDimsFormIcon [
+
+	| item |
+	item := ToMenuItem new
+		        iconImage: (self iconNamed: #delete);
+		        yourself.
+	space deferAndSettle: [ space root addChild: item ].
+	self assert: item icon innerImage opacity equals: 1.0.
+
+	space deferAndSettle: [ item disable ].
+	self assert: item icon innerImage opacity equals: 0.5.
+
+	space deferAndSettle: [ item enable ].
+	self assert: item icon innerImage opacity equals: 1.0
+]
+
+{ #category : #tests }
+ToMenuTest >> testEnabledCheckedItemDoesNotDimFormIcon [
+
+	| item |
+	item := ToToggleMenuItem new.
+	item
+		iconImage: (self iconNamed: #delete);
+		checked: true;
+		disable.
+	space deferAndSettle: [ space root addChild: item ].
+	self assert: item icon innerImage opacity equals: 0.5.
+
+	space deferAndSettle: [ item enable ].
+	self assert: item isChecked.
+	self assert: item icon innerImage opacity equals: 1.0
+]
+
+{ #category : #tests }
 ToMenuTest >> testHorizontalMenuPaneMatchingItsParentKeepsItsOwnHeight [
 
 	| menuPane row |

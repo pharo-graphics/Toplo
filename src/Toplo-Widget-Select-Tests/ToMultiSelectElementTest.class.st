@@ -45,6 +45,25 @@ ToMultiSelectElementTest >> testAddRemoveOneStringData [
 ]
 
 { #category : #tests }
+ToMultiSelectElementTest >> testDisabledTagDimsFormIcon [
+
+	| tag form |
+	form := self iconNamed: #delete.
+	tag := ToTagElement new
+		       iconImage: form;
+		       yourself.
+	space deferAndSettle: [ space root addChild: tag ].
+	self assert: tag icon innerImage opacity equals: 1.0.
+
+	space deferAndSettle: [ tag disable ].
+	self assert: tag icon innerImage opacity equals: 0.5.
+	self assert: tag icon sourceImage identicalTo: form.
+
+	space deferAndSettle: [ tag enable ].
+	self assert: tag icon innerImage opacity equals: 1.0
+]
+
+{ #category : #tests }
 ToMultiSelectElementTest >> testNoSelectedData [
 
 	| cb d |

@@ -12,7 +12,9 @@ ToTagElementSkin >> disabledSkinEvent: anEvent [
 		e border: BlBorder empty.
 		e background: (e valueOfTokenNamed: #'color-bg-container-disabled').
 		e iconDo: [ :ic |
-			ic innerImageColor: (e valueOfTokenNamed: #'color-text-disabled') ].
+			ic
+				adaptToColor: (e valueOfTokenNamed: #'color-text-disabled');
+				formDimmed: true ].
 		e labelDo: [ :lab |
 			lab foreground: (e valueOfTokenNamed: #'color-text-disabled') ] ]
 ]
@@ -35,6 +37,7 @@ ToTagElementSkin >> enabledSkinEvent: anEvent [
 			ifNone: [ backgroundColor := e valueOfTokenNamed: defaultToken ].
 
 		e background: backgroundColor.
+		e iconDo: [ :ic | ic formDimmed: false ].
 		e labelDo: [ :lab |
 			lab addTokenNamed: #'color-text' withValue: foregroundColor ].
 		e removeButtonDo: [ :rb |
